@@ -63,10 +63,10 @@
 - [X] T021 [P] [US1] Configure Tailwind and base styles in frontend/tailwind.config.js, frontend/postcss.config.js, and frontend/src/index.css
 - [X] T022 [P] [US1] Create Axios API client with auth header interceptor in frontend/src/api/client.js
 - [X] T023 [P] [US1] Create auth context and local JWT storage helpers in frontend/src/context/AuthContext.jsx and frontend/src/utils/tokenStorage.js
-- [ ] T024 [US1] Implement register and login pages with client-side validation in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
-- [ ] T025 [US1] Implement protected route and admin route guards in frontend/src/routes/ProtectedRoute.jsx and frontend/src/routes/AdminRoute.jsx
-- [ ] T026 [US1] Wire auth routes, navigation, and logout flow in frontend/src/App.jsx and frontend/src/layouts/AppLayout.jsx
-- [ ] T027 [US1] Add frontend auth error-state handling for duplicate email and invalid credentials in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
+- [X] T024 [US1] Implement register and login pages with client-side validation in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
+- [X] T025 [US1] Implement protected route and admin route guards in frontend/src/routes/ProtectedRoute.jsx and frontend/src/routes/AdminRoute.jsx
+- [X] T026 [US1] Wire auth routes, navigation, and logout flow in frontend/src/App.jsx and frontend/src/layouts/AppLayout.jsx
+- [X] T027 [US1] Add frontend auth error-state handling for duplicate email and invalid credentials in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
 
 **Checkpoint**: Authentication and role-based route protection are functional end-to-end.
 

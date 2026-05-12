@@ -1,13 +1,96 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+
+import { useAuth } from './context/AuthContext';
+import AppLayout from './layouts/AppLayout';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import AdminRoute from './routes/AdminRoute';
+import ProtectedRoute from './routes/ProtectedRoute';
+
+function IdeasPlaceholderPage() {
+  return (
+    <section className="rounded-lg bg-white p-6 shadow-sm">
+      <h1 className="text-xl font-semibold">Ideas</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        Idea pages will be wired in the next tasks.
+      </p>
+    </section>
+  );
+}
+
+function AdminPlaceholderPage() {
+  return (
+    <section className="rounded-lg bg-white p-6 shadow-sm">
+      <h1 className="text-xl font-semibold">Admin Area</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        Admin workflow pages will be added in upcoming tasks.
+      </p>
+    </section>
+  );
+}
+
+function HomeRedirect() {
+  const { isAuthenticated, role } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <Navigate to="/ideas" replace />;
+}
+
+function PublicOnlyRoute({ children }) {
+  const { isAuthenticated, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return <div className="p-6 text-sm text-slate-600">Loading...</div>;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
 function App() {
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
-      <div className="mx-auto max-w-3xl rounded-lg bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold">InnovatEPAM Portal</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Frontend infrastructure is ready. Authentication pages and routes come next.
-        </p>
-      </div>
-    </main>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<HomeRedirect />} />
+
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <LoginPage />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <RegisterPage />
+            </PublicOnlyRoute>
+          }
+        />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/ideas" element={<IdeasPlaceholderPage />} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminPlaceholderPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 

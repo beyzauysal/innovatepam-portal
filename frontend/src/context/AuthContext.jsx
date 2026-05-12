@@ -1,4 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+
+import { getMeRequest } from '../api/authApi';
 
 import {
   clearPersistedAuth,
@@ -12,6 +14,32 @@ export function AuthProvider({ children }) {
   const persisted = getPersistedAuth();
   const [token, setToken] = useState(persisted.token);
   const [user, setUser] = useState(persisted.user);
+  const [isInitializing, setIsInitializing] = useState(Boolean(persisted.token));
+
+  useEffect(() => {
+    const initialize = async () => {
+      if (!token) {
+        setIsInitializing(false);
+        return;
+      }
+
+      try {
+        const data = await getMeRequest();
+        if (data?.user) {
+          setUser(data.user);
+          persistAuth({ token, user: data.user });
+        }
+      } catch {
+        setToken(null);
+        setUser(null);
+        clearPersistedAuth();
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
+    initialize();
+  }, [token]);
 
   const login = ({ token: nextToken, user: nextUser }) => {
     setToken(nextToken);
@@ -31,10 +59,11 @@ export function AuthProvider({ children }) {
       user,
       role: user?.role || null,
       isAuthenticated: Boolean(token),
+      isInitializing,
       login,
       logout,
     }),
-    [token, user]
+    [token, user, isInitializing]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
