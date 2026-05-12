@@ -35,11 +35,11 @@
 - [X] T006 Configure Express app middleware pipeline (cors, json parser, static uploads, error handler) in backend/src/app.js
 - [X] T007 Configure MongoDB connection and startup environment loading in backend/src/config/database.js and backend/src/config/env.js
 - [X] T008 Create shared async and error utilities in backend/src/utils/asyncHandler.js and backend/src/middleware/errorHandler.js
-- [ ] T009 Create User model with role enum and password hashing support in backend/src/models/User.js
-- [ ] T010 Implement auth controllers for register and login with bcrypt and JWT issuance in backend/src/controllers/authController.js
-- [ ] T011 Implement auth routes and request validation middleware wiring in backend/src/routes/authRoutes.js and backend/src/middleware/validateRequest.js
-- [ ] T012 Implement JWT authentication middleware for protected endpoints in backend/src/middleware/authMiddleware.js
-- [ ] T013 Implement role-based middleware for admin and submitter access in backend/src/middleware/roleMiddleware.js
+- [X] T009 Create User model with role enum and password hashing support in backend/src/models/User.js
+- [X] T010 Implement auth controllers for register and login with bcrypt and JWT issuance in backend/src/controllers/authController.js
+- [X] T011 Implement auth routes and request validation middleware wiring in backend/src/routes/authRoutes.js and backend/src/middleware/validateRequest.js
+- [X] T012 Implement JWT authentication middleware for protected endpoints in backend/src/middleware/authMiddleware.js
+- [X] T013 Implement role-based middleware for admin and submitter access in backend/src/middleware/roleMiddleware.js
 - [ ] T014 Create Idea model with category/status enums and attachment metadata in backend/src/models/Idea.js
 - [ ] T015 Configure Multer single-file upload middleware in backend/src/middleware/uploadMiddleware.js
 - [ ] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js

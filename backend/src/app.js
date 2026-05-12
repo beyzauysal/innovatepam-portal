@@ -4,6 +4,7 @@ const path = require('path');
 
 const env = require('./config/env');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -20,6 +21,8 @@ app.use('/uploads', express.static(path.resolve(process.cwd(), env.uploadDir)));
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+app.use('/api/auth', authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
