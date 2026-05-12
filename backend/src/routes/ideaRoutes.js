@@ -4,6 +4,7 @@ const { submitIdea, listIdeas, getIdea } = require('../controllers/ideaControlle
 const authMiddleware = require('../middleware/authMiddleware');
 const { requireSubmitter } = require('../middleware/roleMiddleware');
 const { uploadSingle } = require('../middleware/uploadMiddleware');
+const evaluationRoutes = require('./evaluationRoutes');
 
 const router = express.Router();
 
@@ -18,5 +19,8 @@ router.get('/', listIdeas);
 
 // GET /api/ideas/:ideaId  – authenticated (ownership checked in controller)
 router.get('/:ideaId', getIdea);
+
+// PATCH /api/ideas/:ideaId/evaluation  – admin only
+router.use('/:ideaId/evaluation', evaluationRoutes);
 
 module.exports = router;
