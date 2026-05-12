@@ -1,0 +1,35 @@
+# Node / JavaScript / TypeScript
+node_modules/
+dist/
+build/
+*.log
+.env*
+!**/.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Java
+target/
+*.class
+*.jar
+.gradle/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+packages/
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

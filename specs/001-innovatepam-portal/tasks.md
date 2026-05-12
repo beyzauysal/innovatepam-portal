@@ -18,10 +18,10 @@
 
 **Purpose**: Establish shared project scaffolding and environment defaults.
 
-- [ ] T001 Create root project runbook and scope placeholders in README.md and PROJECT_SUMMARY.md
-- [ ] T002 Create backend and frontend environment templates in backend/.env.example and frontend/.env.example
-- [ ] T003 [P] Create backend modular folder placeholders in backend/src/config/.gitkeep, backend/src/controllers/.gitkeep, backend/src/middleware/.gitkeep, backend/src/models/.gitkeep, backend/src/routes/.gitkeep, backend/src/utils/.gitkeep, and backend/uploads/.gitkeep
-- [ ] T004 [P] Create frontend source folder placeholders in frontend/src/api/.gitkeep, frontend/src/components/.gitkeep, frontend/src/context/.gitkeep, frontend/src/layouts/.gitkeep, frontend/src/pages/.gitkeep, frontend/src/routes/.gitkeep, and frontend/src/utils/.gitkeep
+- [X] T001 Create root project runbook and scope placeholders in README.md and PROJECT_SUMMARY.md
+- [X] T002 Create backend and frontend environment templates in backend/.env.example and frontend/.env.example
+- [X] T003 [P] Create backend modular folder placeholders in backend/src/config/.gitkeep, backend/src/controllers/.gitkeep, backend/src/middleware/.gitkeep, backend/src/models/.gitkeep, backend/src/routes/.gitkeep, backend/src/utils/.gitkeep, and backend/uploads/.gitkeep
+- [X] T004 [P] Create frontend source folder placeholders in frontend/src/api/.gitkeep, frontend/src/components/.gitkeep, frontend/src/context/.gitkeep, frontend/src/layouts/.gitkeep, frontend/src/pages/.gitkeep, frontend/src/routes/.gitkeep, and frontend/src/utils/.gitkeep
 
 ---
 
