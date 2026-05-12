@@ -59,10 +59,10 @@
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] Initialize frontend React app dependencies (React Router, Axios, Tailwind) in frontend/package.json and frontend/src/main.jsx
-- [ ] T021 [P] [US1] Configure Tailwind and base styles in frontend/tailwind.config.js, frontend/postcss.config.js, and frontend/src/index.css
-- [ ] T022 [P] [US1] Create Axios API client with auth header interceptor in frontend/src/api/client.js
-- [ ] T023 [P] [US1] Create auth context and local JWT storage helpers in frontend/src/context/AuthContext.jsx and frontend/src/utils/tokenStorage.js
+- [X] T020 [P] [US1] Initialize frontend React app dependencies (React Router, Axios, Tailwind) in frontend/package.json and frontend/src/main.jsx
+- [X] T021 [P] [US1] Configure Tailwind and base styles in frontend/tailwind.config.js, frontend/postcss.config.js, and frontend/src/index.css
+- [X] T022 [P] [US1] Create Axios API client with auth header interceptor in frontend/src/api/client.js
+- [X] T023 [P] [US1] Create auth context and local JWT storage helpers in frontend/src/context/AuthContext.jsx and frontend/src/utils/tokenStorage.js
 - [ ] T024 [US1] Implement register and login pages with client-side validation in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
 - [ ] T025 [US1] Implement protected route and admin route guards in frontend/src/routes/ProtectedRoute.jsx and frontend/src/routes/AdminRoute.jsx
 - [ ] T026 [US1] Wire auth routes, navigation, and logout flow in frontend/src/App.jsx and frontend/src/layouts/AppLayout.jsx
