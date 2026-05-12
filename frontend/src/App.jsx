@@ -3,20 +3,22 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { useAuth } from './context/AuthContext';
 import AppLayout from './layouts/AppLayout';
+import CreateIdeaPage from './pages/CreateIdeaPage';
+import IdeaDetailPage from './pages/IdeaDetailPage';
+import IdeaListPage from './pages/IdeaListPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminRoute from './routes/AdminRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
 
-function IdeasPlaceholderPage() {
-  return (
-    <section className="rounded-lg bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-semibold">Ideas</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Idea pages will be wired in the next tasks.
-      </p>
-    </section>
-  );
+function SubmitterOnlyRoute({ children }) {
+  const { role } = useAuth();
+
+  if (role !== 'submitter') {
+    return <Navigate to="/ideas" replace />;
+  }
+
+  return children;
 }
 
 function AdminPlaceholderPage() {
@@ -82,7 +84,16 @@ function App() {
         />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/ideas" element={<IdeasPlaceholderPage />} />
+          <Route path="/ideas" element={<IdeaListPage />} />
+          <Route
+            path="/ideas/create"
+            element={
+              <SubmitterOnlyRoute>
+                <CreateIdeaPage />
+              </SubmitterOnlyRoute>
+            }
+          />
+          <Route path="/ideas/:ideaId" element={<IdeaDetailPage />} />
         </Route>
 
         <Route element={<AdminRoute />}>

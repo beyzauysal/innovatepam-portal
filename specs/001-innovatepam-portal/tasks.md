@@ -80,13 +80,13 @@
 
 ### Implementation for User Story 2
 
-- [ ] T028 [P] [US2] Create frontend idea API module for create/list/detail endpoints in frontend/src/api/ideaApi.js
-- [ ] T029 [US2] Implement create-idea form page with single-file upload and field validation in frontend/src/pages/CreateIdeaPage.jsx
-- [ ] T030 [US2] Implement idea listing page with scoped rendering for submitter/admin users in frontend/src/pages/IdeaListPage.jsx
-- [ ] T031 [US2] Implement idea detail page showing title, description, category, attachment, status, feedback, creator, and creation date in frontend/src/pages/IdeaDetailPage.jsx
-- [ ] T032 [US2] Wire create/list/detail routes and submitter-only create access in frontend/src/App.jsx and frontend/src/routes/ProtectedRoute.jsx
-- [ ] T033 [US2] Add empty-state and request-error handling on idea list/detail pages in frontend/src/pages/IdeaListPage.jsx and frontend/src/pages/IdeaDetailPage.jsx
-- [ ] T034 [US2] Align frontend and backend payload mapping for idea endpoints in frontend/src/api/ideaApi.js and backend/src/controllers/ideaController.js
+- [X] T028 [P] [US2] Create frontend idea API module for create/list/detail endpoints in frontend/src/api/ideaApi.js
+- [X] T029 [US2] Implement create-idea form page with single-file upload and field validation in frontend/src/pages/CreateIdeaPage.jsx
+- [X] T030 [US2] Implement idea listing page with scoped rendering for submitter/admin users in frontend/src/pages/IdeaListPage.jsx
+- [X] T031 [US2] Implement idea detail page showing title, description, category, attachment, status, feedback, creator, and creation date in frontend/src/pages/IdeaDetailPage.jsx
+- [X] T032 [US2] Wire create/list/detail routes and submitter-only create access in frontend/src/App.jsx and frontend/src/routes/ProtectedRoute.jsx
+- [X] T033 [US2] Add empty-state and request-error handling on idea list/detail pages in frontend/src/pages/IdeaListPage.jsx and frontend/src/pages/IdeaDetailPage.jsx
+- [X] T034 [US2] Align frontend and backend payload mapping for idea endpoints in frontend/src/api/ideaApi.js and backend/src/controllers/ideaController.js
 
 **Checkpoint**: Submitters can submit and track ideas with attachment support.
 

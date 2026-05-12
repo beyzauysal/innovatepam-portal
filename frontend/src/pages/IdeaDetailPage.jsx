@@ -1,0 +1,139 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+
+import { getIdeaRequest } from '../api/ideaApi';
+
+function IdeaDetailPage() {
+  const { ideaId } = useParams();
+  const navigate = useNavigate();
+
+  const [idea, setIdea] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchIdea = async () => {
+      if (!ideaId) {
+        setError('Idea ID is missing.');
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        const data = await getIdeaRequest(ideaId);
+        setIdea(data);
+      } catch (requestError) {
+        if (requestError?.response?.status === 404) {
+          setError('Idea not found.');
+        } else if (requestError?.response?.status === 403) {
+          setError('You do not have permission to view this idea.');
+        } else {
+          setError(
+            requestError?.response?.data?.message ||
+              'Unable to load idea. Please try again.'
+          );
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchIdea();
+  }, [ideaId]);
+
+  if (isLoading) {
+    return <div className="text-sm text-slate-600">Loading idea...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-lg bg-white p-6 shadow-sm">
+        <p className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate('/ideas')}
+          className="mt-4 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+        >
+          Back to Ideas
+        </button>
+      </div>
+    );
+  }
+
+  if (!idea) {
+    return null;
+  }
+
+  const attachmentUrl = idea.attachment?.relativePath
+    ? `/uploads/${idea.attachment.relativePath}`
+    : null;
+
+  return (
+    <div className="rounded-lg bg-white p-6 shadow-sm">
+      <button
+        type="button"
+        onClick={() => navigate('/ideas')}
+        className="mb-4 text-sm text-slate-600 hover:text-slate-900"
+      >
+        ← Back to Ideas
+      </button>
+
+      <h1 className="text-2xl font-semibold">{idea.title}</h1>
+      <p className="mt-1 text-xs text-slate-500">
+        By {idea.creator} • {idea.category}
+      </p>
+
+      <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+        <div>
+          <h2 className="text-sm font-medium text-slate-900">Status</h2>
+          <p className="mt-1 inline-block rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
+            {idea.status}
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-medium text-slate-900">Description</h2>
+          <p className="mt-1 text-sm text-slate-700">{idea.description}</p>
+        </div>
+
+        {idea.feedback ? (
+          <div>
+            <h2 className="text-sm font-medium text-slate-900">Feedback</h2>
+            <p className="mt-1 rounded-lg border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-slate-700">
+              {idea.feedback}
+            </p>
+          </div>
+        ) : null}
+
+        {attachmentUrl ? (
+          <div>
+            <h2 className="text-sm font-medium text-slate-900">Attachment</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {idea.attachment?.originalName}
+            </p>
+            <a
+              href={attachmentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-sm text-slate-900 underline"
+            >
+              Download or view
+            </a>
+          </div>
+        ) : null}
+
+        <div className="border-t border-slate-200 pt-3">
+          <p className="text-xs text-slate-500">
+            Created {new Date(idea.createdAt).toLocaleDateString()}{' '}
+            {idea.createdAt && new Date(idea.createdAt).toLocaleTimeString()}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default IdeaDetailPage;
