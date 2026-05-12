@@ -1,50 +1,111 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: template placeholders -> 1.0.0
+- Modified principles:
+	- [PRINCIPLE_1_NAME] -> I. Specification-Driven Delivery
+	- [PRINCIPLE_2_NAME] -> II. MVP-First Simplicity
+	- [PRINCIPLE_3_NAME] -> III. Prescribed Technology Stack
+	- [PRINCIPLE_4_NAME] -> IV. Secure Access and Validation
+	- [PRINCIPLE_5_NAME] -> V. Maintainable Quality and Testing Discipline
+- Added sections:
+	- Technical Standards
+	- Workflow and Quality Gates
+- Removed sections:
+	- None
+- Templates requiring updates:
+	- ✅ updated: .specify/templates/plan-template.md
+	- ✅ updated: .specify/templates/spec-template.md
+	- ✅ updated: .specify/templates/tasks-template.md
+	- ⚠ pending review: .specify/templates/commands/*.md (directory not present)
+	- ⚠ pending review: README.md (currently empty; no principle references to sync)
+- Deferred TODOs:
+	- None
+-->
+
+# InnovatEPAM Portal Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Specification-Driven Delivery
+All feature work MUST originate from approved specification artifacts and linked
+tasks. Implementation MUST NOT begin before spec and tasks are documented.
+Generated and manual code changes MUST remain aligned with the current spec,
+plan, and tasks at all times.
+Rationale: This keeps the project predictable, reviewable, and course-friendly.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. MVP-First Simplicity
+The team MUST optimize for a working course MVP over polish and advanced extras.
+Design and implementation choices MUST prioritize clarity, maintainability, and
+small scope. Any complexity not directly required for current user stories MUST
+be deferred.
+Rationale: Simpler scope improves delivery speed and reduces failure risk.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Prescribed Technology Stack
+Frontend MUST use React + Vite. Backend MUST use Node.js + Express. Persistence
+MUST use MongoDB. Authentication MUST use JWT. Access control MUST enforce role-
+based permissions for submitter and admin roles. File uploads in Phase 1 MUST
+use Multer with single-file upload only. Recharts MAY be used only for bonus
+dashboard analytics features.
+Rationale: A fixed stack minimizes onboarding friction and architecture drift.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Secure Access and Validation
+User input MUST be validated on both frontend and backend wherever feasible.
+Authorization checks MUST be enforced server-side for every protected action.
+The system MUST include meaningful error handling for common user and system
+failures (invalid payloads, authentication failures, authorization denials,
+missing resources, and upload issues).
+Rationale: Validation and access control are required for data integrity and
+trustworthy behavior.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Maintainable Quality and Testing Discipline
+Code MUST follow clean code principles, readable naming, and clear folder
+structure. Unnecessary dependencies MUST NOT be added. Manual testing
+documentation is the primary verification method and MUST be updated alongside
+feature delivery. Automated tests are encouraged but secondary unless explicitly
+required by the feature specification.
+Rationale: Maintainability and documented verification are critical for course
+evaluation and team continuity.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Standards
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Product scope: employee innovation management platform supporting idea
+	submission with attachments, evaluator/admin review, status decisions
+	(accept/reject), and commenting workflows.
+- API and UI contracts MUST map directly to approved requirements and user
+	stories.
+- Dependency additions MUST include clear justification in the implementation
+	plan when existing stack capabilities are insufficient.
+- Data models and endpoints MUST preserve role boundaries between submitter and
+	admin actors.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Workflow and Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Constitutional gate in planning: implementation plans MUST pass a
+	constitution check before research and before design completion.
+- Task gate: tasks MUST be grouped by user story and preserve independent,
+	testable increments.
+- Validation gate: each user story MUST include documented manual test steps and
+	expected outcomes before being marked complete.
+- Review gate: pull requests MUST verify stack compliance, validation coverage,
+	role enforcement, and error-handling behavior for changed paths.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes conflicting local practices for this repository.
+Amendments require: (1) documented rationale, (2) explicit update of affected
+templates and guidance files, and (3) team approval within the course workflow.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Versioning policy:
+- MAJOR: backward-incompatible governance changes or principle removals.
+- MINOR: new principle/section or materially expanded guidance.
+- PATCH: wording clarifications and non-semantic refinements.
+
+Compliance review expectations:
+- Every plan MUST include a Constitution Check section and explicit pass/fail
+	notes.
+- Every spec and tasks artifact MUST demonstrate alignment with this
+	constitution before implementation starts.
+- Non-compliant work MUST be corrected before merge unless a documented,
+	time-bound exception is approved.
+
+**Version**: 1.0.0 | **Ratified**: 2026-05-12 | **Last Amended**: 2026-05-12

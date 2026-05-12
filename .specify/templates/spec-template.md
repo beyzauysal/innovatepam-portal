@@ -8,6 +8,20 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+## Constitution Alignment *(mandatory)*
+
+- **Spec-first confirmation**: Document that implementation will start only
+  after this spec and corresponding tasks are approved.
+- **MVP scope confirmation**: Identify the smallest independently valuable
+  outcome and explicitly defer non-essential polish.
+- **Stack compliance confirmation**: Ensure planned solution remains within
+  React + Vite (frontend), Node.js + Express (backend), MongoDB, JWT, RBAC for
+  submitter/admin, and Multer single-file upload for Phase 1.
+- **Dependency justification**: List any new dependency and why existing stack
+  tools are insufficient.
+- **Manual testing commitment**: Define how manual test documentation will be
+  produced for each user story.
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--

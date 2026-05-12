@@ -40,7 +40,17 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- Spec-first gate: Confirm implementation work starts only after approved
+  spec.md and tasks.md exist for this feature.
+- MVP simplicity gate: Confirm scope prioritizes working MVP outcomes over
+  polish and avoids non-essential complexity.
+- Stack gate: Confirm React + Vite (frontend), Node.js + Express (backend),
+  MongoDB, JWT auth, RBAC (submitter/admin), and Multer single-file Phase 1
+  upload constraints are preserved.
+- Validation and error-handling gate: Confirm frontend/backend input validation
+  and common-case error handling are designed for changed flows.
+- Testing gate: Confirm manual testing documentation is planned as the primary
+  verification artifact for each user story.
 
 ## Project Structure
 
