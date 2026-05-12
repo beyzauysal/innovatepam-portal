@@ -1,0 +1,254 @@
+# Tasks: InnovatEPAM Portal
+
+**Input**: Design documents from `/specs/001-innovatepam-portal/`
+
+**Prerequisites**: plan.md (required), spec.md (required), research.md, data-model.md, contracts/
+
+**Tests**: Manual testing documentation tasks are REQUIRED. Automated tests are optional and not required for this feature.
+
+**Organization**: Tasks are grouped by user story to preserve independently testable increments while keeping MVP work ahead of bonus features.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies)
+- **[Story]**: Which user story this task belongs to (e.g., US1, US2)
+- Every task includes explicit file paths
+
+## Phase 1: Setup (Project Initialization)
+
+**Purpose**: Establish shared project scaffolding and environment defaults.
+
+- [ ] T001 Create root project runbook and scope placeholders in README.md and PROJECT_SUMMARY.md
+- [ ] T002 Create backend and frontend environment templates in backend/.env.example and frontend/.env.example
+- [ ] T003 [P] Create backend modular folder placeholders in backend/src/config/.gitkeep, backend/src/controllers/.gitkeep, backend/src/middleware/.gitkeep, backend/src/models/.gitkeep, backend/src/routes/.gitkeep, backend/src/utils/.gitkeep, and backend/uploads/.gitkeep
+- [ ] T004 [P] Create frontend source folder placeholders in frontend/src/api/.gitkeep, frontend/src/components/.gitkeep, frontend/src/context/.gitkeep, frontend/src/layouts/.gitkeep, frontend/src/pages/.gitkeep, frontend/src/routes/.gitkeep, and frontend/src/utils/.gitkeep
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Complete backend infrastructure and core APIs before frontend feature integration.
+
+**CRITICAL**: No user-story implementation should begin before this phase is complete.
+
+- [ ] T005 Initialize backend runtime and scripts in backend/package.json and backend/src/server.js
+- [ ] T006 Configure Express app middleware pipeline (cors, json parser, static uploads, error handler) in backend/src/app.js
+- [ ] T007 Configure MongoDB connection and startup environment loading in backend/src/config/database.js and backend/src/config/env.js
+- [ ] T008 Create shared async and error utilities in backend/src/utils/asyncHandler.js and backend/src/middleware/errorHandler.js
+- [ ] T009 Create User model with role enum and password hashing support in backend/src/models/User.js
+- [ ] T010 Implement auth controllers for register and login with bcrypt and JWT issuance in backend/src/controllers/authController.js
+- [ ] T011 Implement auth routes and request validation middleware wiring in backend/src/routes/authRoutes.js and backend/src/middleware/validateRequest.js
+- [ ] T012 Implement JWT authentication middleware for protected endpoints in backend/src/middleware/authMiddleware.js
+- [ ] T013 Implement role-based middleware for admin and submitter access in backend/src/middleware/roleMiddleware.js
+- [ ] T014 Create Idea model with category/status enums and attachment metadata in backend/src/models/Idea.js
+- [ ] T015 Configure Multer single-file upload middleware in backend/src/middleware/uploadMiddleware.js
+- [ ] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
+- [ ] T017 Implement idea listing and detail endpoints (`GET /ideas`, `GET /ideas/:ideaId`) with scope checks in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
+- [ ] T018 Implement admin evaluation endpoint `PATCH /ideas/:ideaId/evaluation` in backend/src/controllers/evaluationController.js and backend/src/routes/evaluationRoutes.js
+- [ ] T019 Add backend validation and consistent error responses for auth, ideas, and evaluation flows in backend/src/middleware/validateRequest.js and backend/src/middleware/errorHandler.js
+
+**Checkpoint**: Backend MVP APIs and middleware are ready for frontend integration.
+
+---
+
+## Phase 3: User Story 1 - Access the Portal by Role (Priority: P1) 🎯 MVP
+
+**Goal**: Users can register, log in, log out, and reach only role-allowed routes.
+
+**Independent Test**: Register one submitter and one admin, log in as each user, verify role-specific route access, and log out.
+
+### Implementation for User Story 1
+
+- [ ] T020 [P] [US1] Initialize frontend React app dependencies (React Router, Axios, Tailwind) in frontend/package.json and frontend/src/main.jsx
+- [ ] T021 [P] [US1] Configure Tailwind and base styles in frontend/tailwind.config.js, frontend/postcss.config.js, and frontend/src/index.css
+- [ ] T022 [P] [US1] Create Axios API client with auth header interceptor in frontend/src/api/client.js
+- [ ] T023 [P] [US1] Create auth context and local JWT storage helpers in frontend/src/context/AuthContext.jsx and frontend/src/utils/tokenStorage.js
+- [ ] T024 [US1] Implement register and login pages with client-side validation in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
+- [ ] T025 [US1] Implement protected route and admin route guards in frontend/src/routes/ProtectedRoute.jsx and frontend/src/routes/AdminRoute.jsx
+- [ ] T026 [US1] Wire auth routes, navigation, and logout flow in frontend/src/App.jsx and frontend/src/layouts/AppLayout.jsx
+- [ ] T027 [US1] Add frontend auth error-state handling for duplicate email and invalid credentials in frontend/src/pages/RegisterPage.jsx and frontend/src/pages/LoginPage.jsx
+
+**Checkpoint**: Authentication and role-based route protection are functional end-to-end.
+
+---
+
+## Phase 4: User Story 2 - Submit and Track My Ideas (Priority: P1) 🎯 MVP
+
+**Goal**: Submitters can create ideas with one attachment and view scoped lists/details.
+
+**Independent Test**: Log in as submitter, create an idea with required fields and one file, verify list visibility and detail content.
+
+### Implementation for User Story 2
+
+- [ ] T028 [P] [US2] Create frontend idea API module for create/list/detail endpoints in frontend/src/api/ideaApi.js
+- [ ] T029 [US2] Implement create-idea form page with single-file upload and field validation in frontend/src/pages/CreateIdeaPage.jsx
+- [ ] T030 [US2] Implement idea listing page with scoped rendering for submitter/admin users in frontend/src/pages/IdeaListPage.jsx
+- [ ] T031 [US2] Implement idea detail page showing title, description, category, attachment, status, feedback, creator, and creation date in frontend/src/pages/IdeaDetailPage.jsx
+- [ ] T032 [US2] Wire create/list/detail routes and submitter-only create access in frontend/src/App.jsx and frontend/src/routes/ProtectedRoute.jsx
+- [ ] T033 [US2] Add empty-state and request-error handling on idea list/detail pages in frontend/src/pages/IdeaListPage.jsx and frontend/src/pages/IdeaDetailPage.jsx
+- [ ] T034 [US2] Align frontend and backend payload mapping for idea endpoints in frontend/src/api/ideaApi.js and backend/src/controllers/ideaController.js
+
+**Checkpoint**: Submitters can submit and track ideas with attachment support.
+
+---
+
+## Phase 5: User Story 3 - Evaluate Submitted Ideas (Priority: P2)
+
+**Goal**: Admins can review ideas, update status, and save feedback that submitters can see.
+
+**Independent Test**: Log in as admin, evaluate an idea, and confirm submitter sees updated status and feedback.
+
+### Implementation for User Story 3
+
+- [ ] T035 [P] [US3] Create evaluation API helpers and status validation utilities in frontend/src/api/evaluationApi.js and frontend/src/utils/evaluationValidation.js
+- [ ] T036 [US3] Implement admin evaluation page with status and feedback form in frontend/src/pages/AdminEvaluationPage.jsx
+- [ ] T037 [US3] Implement admin dashboard shell page for evaluation workflow entry in frontend/src/pages/DashboardPage.jsx
+- [ ] T038 [US3] Wire admin evaluation and dashboard routes using admin guard in frontend/src/App.jsx and frontend/src/routes/AdminRoute.jsx
+- [ ] T039 [US3] Surface evaluated status and feedback refresh behavior on submitter detail page in frontend/src/pages/IdeaDetailPage.jsx and frontend/src/api/ideaApi.js
+- [ ] T040 [US3] Add evaluation validation and unauthorized error handling in frontend/src/pages/AdminEvaluationPage.jsx and backend/src/controllers/evaluationController.js
+
+**Checkpoint**: Admin evaluation workflow is complete and visible to submitters.
+
+---
+
+## Phase 6: User Story 4 - Search and Filter Ideas (Priority: P3, Bonus)
+
+**Goal**: Users can search and filter visible ideas by text, category, and status.
+
+**Independent Test**: Apply search and filters as submitter and admin and confirm role-scoped, accurate results.
+
+### Implementation for User Story 4
+
+- [ ] T041 [US4] Extend `GET /ideas` backend query handling for search, category, and status in backend/src/controllers/ideaController.js
+- [ ] T042 [P] [US4] Build search and filter UI controls in frontend/src/components/IdeaFilters.jsx and frontend/src/pages/IdeaListPage.jsx
+- [ ] T043 [US4] Connect filter state to API query parameters in frontend/src/pages/IdeaListPage.jsx and frontend/src/api/ideaApi.js
+- [ ] T044 [US4] Add invalid-filter and no-result handling in frontend/src/pages/IdeaListPage.jsx and backend/src/middleware/validateRequest.js
+
+**Checkpoint**: Bonus search/filter behavior works without breaking MVP flows.
+
+---
+
+## Phase 7: User Story 5 - View Admin Analytics (Priority: P4, Bonus)
+
+**Goal**: Admins can view total counts, status/category breakdowns, and acceptance rate.
+
+**Independent Test**: Open dashboard as admin and verify chart and metric values match known sample data.
+
+### Implementation for User Story 5
+
+- [ ] T045 [US5] Implement admin dashboard aggregation endpoint `GET /admin/dashboard` in backend/src/controllers/dashboardController.js and backend/src/routes/adminRoutes.js
+- [ ] T046 [P] [US5] Create dashboard analytics API client in frontend/src/api/dashboardApi.js
+- [ ] T047 [US5] Render status/category charts and acceptance rate with Recharts in frontend/src/pages/DashboardPage.jsx
+- [ ] T048 [US5] Add dashboard loading/error/fallback states in frontend/src/pages/DashboardPage.jsx
+
+**Checkpoint**: Bonus analytics dashboard is available for admin users.
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
+
+**Purpose**: Finalize documentation, validation evidence, and maintainability.
+
+- [ ] T049 Create manual testing checklist for MVP user journeys in PROJECT_SUMMARY.md
+- [ ] T050 Execute MVP manual test pass and record outcomes in PROJECT_SUMMARY.md
+- [ ] T051 Execute bonus-feature manual tests (if implemented) and record results in PROJECT_SUMMARY.md
+- [ ] T052 Update setup/run documentation and scope notes in README.md
+- [ ] T053 Finalize consistent user-facing error messaging components and API error mapping in frontend/src/components/ErrorBanner.jsx and backend/src/middleware/errorHandler.js
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- Setup (Phase 1) must complete first.
+- Foundational backend work (Phase 2) blocks all user story phases.
+- User Story phases execute in priority order for MVP: US1 and US2 (P1) then US3 (P2).
+- Bonus phases (US4 and US5) start only after MVP phases pass manual validation.
+- Polish phase runs after all desired MVP/bonus work.
+
+### User Story Dependencies
+
+- **US1 (P1)** depends on Phase 2 auth APIs and middleware.
+- **US2 (P1)** depends on Phase 2 idea model, upload middleware, and idea endpoints.
+- **US3 (P2)** depends on Phase 2 evaluation endpoint and US2 detail flow.
+- **US4 (P3, Bonus)** depends on US2 list page and `GET /ideas` endpoint.
+- **US5 (P4, Bonus)** depends on US3 dashboard page shell and admin role guard.
+
+### Within Each User Story
+
+- Backend/API integration plumbing before page wiring.
+- Validation and error handling after core path implementation.
+- Route integration before independent manual verification.
+
+### Priority Mapping to Requested Order
+
+1. Project setup: T001-T004
+2. Backend setup: T005-T006
+3. MongoDB connection: T007
+4. User model and authentication: T009-T011
+5. JWT middleware: T012
+6. Role-based middleware: T013
+7. Idea model: T014
+8. Idea submission with single file upload: T015-T016
+9. Idea listing and detail endpoints: T017
+10. Admin evaluation workflow (backend): T018
+11. Frontend React setup: T020-T022
+12. Authentication pages: T024
+13. Protected routes: T025
+14. Idea creation form: T029
+15. Idea listing pages: T030-T031
+16. Admin dashboard: T037-T038
+17. Search and filter bonus: T041-T044
+18. Dashboard analytics bonus: T045-T048
+19. Manual testing checklist: T049-T051
+20. PROJECT_SUMMARY.md completion: T049-T051
+
+---
+
+## Parallel Execution Examples
+
+### User Story 1
+
+- Run T020, T021, T022, and T023 in parallel because they touch different frontend setup/auth files.
+
+### User Story 2
+
+- Run T028 and T029 in parallel after foundational APIs are stable.
+
+### User Story 3
+
+- Run T035 and T037 in parallel while T036 is being prepared.
+
+### User Story 4
+
+- Run T042 in parallel with T041 once backend filter parameter names are fixed.
+
+### User Story 5
+
+- Run T046 in parallel with T045 once dashboard response schema is agreed.
+
+---
+
+## Implementation Strategy
+
+### MVP First
+
+1. Complete Phase 1 and Phase 2.
+2. Deliver US1 and US2 (P1) end-to-end.
+3. Deliver US3 (P2) evaluation flow.
+4. Execute T049 and T050 manual validation before any bonus work.
+
+### Incremental Delivery
+
+1. Auth and role protection (US1).
+2. Idea submit/view flow (US2).
+3. Admin evaluation (US3).
+4. Optional search/filter (US4).
+5. Optional analytics (US5).
+
+### Team Parallelization
+
+1. One developer focuses on backend foundational tasks.
+2. One developer prepares frontend structure and auth UI once APIs stabilize.
+3. Bonus tasks are split only after MVP manual checks pass.
