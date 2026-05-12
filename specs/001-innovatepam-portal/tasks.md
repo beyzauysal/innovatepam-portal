@@ -31,10 +31,10 @@
 
 **CRITICAL**: No user-story implementation should begin before this phase is complete.
 
-- [ ] T005 Initialize backend runtime and scripts in backend/package.json and backend/src/server.js
-- [ ] T006 Configure Express app middleware pipeline (cors, json parser, static uploads, error handler) in backend/src/app.js
-- [ ] T007 Configure MongoDB connection and startup environment loading in backend/src/config/database.js and backend/src/config/env.js
-- [ ] T008 Create shared async and error utilities in backend/src/utils/asyncHandler.js and backend/src/middleware/errorHandler.js
+- [X] T005 Initialize backend runtime and scripts in backend/package.json and backend/src/server.js
+- [X] T006 Configure Express app middleware pipeline (cors, json parser, static uploads, error handler) in backend/src/app.js
+- [X] T007 Configure MongoDB connection and startup environment loading in backend/src/config/database.js and backend/src/config/env.js
+- [X] T008 Create shared async and error utilities in backend/src/utils/asyncHandler.js and backend/src/middleware/errorHandler.js
 - [ ] T009 Create User model with role enum and password hashing support in backend/src/models/User.js
 - [ ] T010 Implement auth controllers for register and login with bcrypt and JWT issuance in backend/src/controllers/authController.js
 - [ ] T011 Implement auth routes and request validation middleware wiring in backend/src/routes/authRoutes.js and backend/src/middleware/validateRequest.js
