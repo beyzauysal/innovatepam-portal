@@ -48,4 +48,59 @@ const submitIdea = asyncHandler(async (req, res) => {
   res.status(201).json({ idea });
 });
 
-module.exports = { submitIdea };
+// GET /api/ideas  – admin sees all; submitter sees own
+const listIdeas = asyncHandler(async (req, res) => {
+  const filter =
+    req.user.role === 'admin' ? {} : { creatorId: req.user._id };
+
+  const ideas = await Idea.find(filter).sort({ createdAt: -1 }).lean();
+
+  const summaries = ideas.map((idea) => ({
+    id: idea._id,
+    title: idea.title,
+    category: idea.category,
+    status: idea.status,
+    creator: idea.creatorNameSnapshot,
+    createdAt: idea.createdAt,
+  }));
+
+  res.status(200).json(summaries);
+});
+
+// GET /api/ideas/:ideaId  – admin sees any; submitter sees own only
+const getIdea = asyncHandler(async (req, res) => {
+  const idea = await Idea.findById(req.params.ideaId).lean();
+
+  if (!idea) {
+    const error = new Error('Idea not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (
+    req.user.role !== 'admin' &&
+    String(idea.creatorId) !== String(req.user._id)
+  ) {
+    const error = new Error('You do not have permission to view this idea');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  res.status(200).json({
+    id: idea._id,
+    title: idea.title,
+    category: idea.category,
+    status: idea.status,
+    creator: idea.creatorNameSnapshot,
+    createdAt: idea.createdAt,
+    description: idea.description,
+    attachment: {
+      originalName: idea.attachment.originalName,
+      relativePath: idea.attachment.relativePath,
+      mimeType: idea.attachment.mimeType,
+    },
+    feedback: idea.feedback ?? null,
+  });
+});
+
+module.exports = { submitIdea, listIdeas, getIdea };
