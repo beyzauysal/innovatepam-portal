@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { getIdeaRequest } from '../api/ideaApi';
+import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 
 function IdeaDetailPage() {
   const { ideaId } = useParams();
@@ -9,6 +10,7 @@ function IdeaDetailPage() {
 
   const [idea, setIdea] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -42,6 +44,21 @@ function IdeaDetailPage() {
     fetchIdea();
   }, [ideaId]);
 
+  const handleRefresh = async () => {
+    try {
+      setIsRefreshing(true);
+      const data = await getIdeaRequest(ideaId);
+      setIdea(data);
+      setError('');
+    } catch (requestError) {
+      setError(
+        requestError?.response?.data?.message || 'Failed to refresh idea.'
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="text-sm text-slate-600">Loading idea...</div>;
   }
@@ -73,13 +90,27 @@ function IdeaDetailPage() {
 
   return (
     <div className="rounded-lg bg-white p-6 shadow-sm">
-      <button
-        type="button"
-        onClick={() => navigate('/ideas')}
-        className="mb-4 text-sm text-slate-600 hover:text-slate-900"
-      >
-        ← Back to Ideas
-      </button>
+      <div className="flex items-center justify-between mb-4">
+        <button
+          type="button"
+          onClick={() => navigate('/ideas')}
+          className="text-sm text-slate-600 hover:text-slate-900"
+        >
+          ← Back to Ideas
+        </button>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          className={`px-3 py-1 text-sm rounded ${
+            isRefreshing
+              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+          }`}
+        >
+          {isRefreshing ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </div>
 
       <h1 className="text-2xl font-semibold">{idea.title}</h1>
       <p className="mt-1 text-xs text-slate-500">
@@ -89,20 +120,20 @@ function IdeaDetailPage() {
       <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
         <div>
           <h2 className="text-sm font-medium text-slate-900">Status</h2>
-          <p className="mt-1 inline-block rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
-            {idea.status}
+          <p className={`mt-1 inline-block px-3 py-1 rounded-full text-sm font-medium ${STATUS_COLORS[idea.status]}`}>
+            {STATUS_LABELS[idea.status] || idea.status}
           </p>
         </div>
 
         <div>
           <h2 className="text-sm font-medium text-slate-900">Description</h2>
-          <p className="mt-1 text-sm text-slate-700">{idea.description}</p>
+          <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{idea.description}</p>
         </div>
 
         {idea.feedback ? (
           <div>
             <h2 className="text-sm font-medium text-slate-900">Feedback</h2>
-            <p className="mt-1 rounded-lg border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-slate-700">
+            <p className="mt-1 rounded-lg border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-slate-700 whitespace-pre-wrap">
               {idea.feedback}
             </p>
           </div>

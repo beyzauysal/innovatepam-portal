@@ -100,12 +100,12 @@
 
 ### Implementation for User Story 3
 
-- [ ] T035 [P] [US3] Create evaluation API helpers and status validation utilities in frontend/src/api/evaluationApi.js and frontend/src/utils/evaluationValidation.js
-- [ ] T036 [US3] Implement admin evaluation page with status and feedback form in frontend/src/pages/AdminEvaluationPage.jsx
-- [ ] T037 [US3] Implement admin dashboard shell page for evaluation workflow entry in frontend/src/pages/DashboardPage.jsx
-- [ ] T038 [US3] Wire admin evaluation and dashboard routes using admin guard in frontend/src/App.jsx and frontend/src/routes/AdminRoute.jsx
-- [ ] T039 [US3] Surface evaluated status and feedback refresh behavior on submitter detail page in frontend/src/pages/IdeaDetailPage.jsx and frontend/src/api/ideaApi.js
-- [ ] T040 [US3] Add evaluation validation and unauthorized error handling in frontend/src/pages/AdminEvaluationPage.jsx and backend/src/controllers/evaluationController.js
+- [X] T035 [P] [US3] Create evaluation API helpers and status validation utilities in frontend/src/api/evaluationApi.js and frontend/src/utils/evaluationValidation.js
+- [X] T036 [US3] Implement admin evaluation page with status and feedback form in frontend/src/pages/AdminEvaluationPage.jsx
+- [X] T037 [US3] Implement admin dashboard shell page for evaluation workflow entry in frontend/src/pages/DashboardPage.jsx
+- [X] T038 [US3] Wire admin evaluation and dashboard routes using admin guard in frontend/src/App.jsx and frontend/src/routes/AdminRoute.jsx
+- [X] T039 [US3] Surface evaluated status and feedback refresh behavior on submitter detail page in frontend/src/pages/IdeaDetailPage.jsx and frontend/src/api/ideaApi.js
+- [X] T040 [US3] Add evaluation validation and unauthorized error handling in frontend/src/pages/AdminEvaluationPage.jsx and backend/src/controllers/evaluationController.js
 
 **Checkpoint**: Admin evaluation workflow is complete and visible to submitters.
 

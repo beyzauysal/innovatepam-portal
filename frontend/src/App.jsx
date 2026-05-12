@@ -3,7 +3,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { useAuth } from './context/AuthContext';
 import AppLayout from './layouts/AppLayout';
+import AdminEvaluationPage from './pages/AdminEvaluationPage';
 import CreateIdeaPage from './pages/CreateIdeaPage';
+import DashboardPage from './pages/DashboardPage';
 import IdeaDetailPage from './pages/IdeaDetailPage';
 import IdeaListPage from './pages/IdeaListPage';
 import LoginPage from './pages/LoginPage';
@@ -26,7 +28,7 @@ function AdminPlaceholderPage() {
     <section className="rounded-lg bg-white p-6 shadow-sm">
       <h1 className="text-xl font-semibold">Admin Area</h1>
       <p className="mt-2 text-sm text-slate-600">
-        Admin workflow pages will be added in upcoming tasks.
+        Redirecting to dashboard...
       </p>
     </section>
   );
@@ -97,7 +99,9 @@ function App() {
         </Route>
 
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<AdminPlaceholderPage />} />
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="/admin/dashboard" element={<DashboardPage />} />
+          <Route path="/admin/evaluate/:ideaId" element={<AdminEvaluationPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
