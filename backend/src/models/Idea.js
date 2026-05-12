@@ -1,0 +1,86 @@
+const mongoose = require('mongoose');
+
+const CATEGORIES = [
+  'Technical Innovation',
+  'Process Improvement',
+  'Client Solution',
+  'Cost Saving',
+  'Other',
+];
+
+const STATUSES = ['submitted', 'under review', 'accepted', 'rejected'];
+
+const attachmentSchema = new mongoose.Schema(
+  {
+    originalName: { type: String, required: true },
+    storedName: { type: String, required: true },
+    relativePath: { type: String, required: true },
+    mimeType: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const ideaSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, 'Title is required'],
+      trim: true,
+      maxlength: [200, 'Title must be 200 characters or fewer'],
+    },
+    description: {
+      type: String,
+      required: [true, 'Description is required'],
+      trim: true,
+    },
+    category: {
+      type: String,
+      enum: {
+        values: CATEGORIES,
+        message: 'Invalid category',
+      },
+      required: [true, 'Category is required'],
+    },
+    status: {
+      type: String,
+      enum: {
+        values: STATUSES,
+        message: 'Invalid status',
+      },
+      default: 'submitted',
+    },
+    attachment: {
+      type: attachmentSchema,
+      required: [true, 'Attachment is required'],
+    },
+    feedback: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    creatorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Creator is required'],
+    },
+    creatorNameSnapshot: {
+      type: String,
+      required: [true, 'Creator name snapshot is required'],
+      trim: true,
+    },
+    reviewedById: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+const Idea = mongoose.model('Idea', ideaSchema);
+
+module.exports = { Idea, CATEGORIES, STATUSES };

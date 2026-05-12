@@ -40,8 +40,8 @@
 - [X] T011 Implement auth routes and request validation middleware wiring in backend/src/routes/authRoutes.js and backend/src/middleware/validateRequest.js
 - [X] T012 Implement JWT authentication middleware for protected endpoints in backend/src/middleware/authMiddleware.js
 - [X] T013 Implement role-based middleware for admin and submitter access in backend/src/middleware/roleMiddleware.js
-- [ ] T014 Create Idea model with category/status enums and attachment metadata in backend/src/models/Idea.js
-- [ ] T015 Configure Multer single-file upload middleware in backend/src/middleware/uploadMiddleware.js
+- [X] T014 Create Idea model with category/status enums and attachment metadata in backend/src/models/Idea.js
+- [X] T015 Configure Multer single-file upload middleware in backend/src/middleware/uploadMiddleware.js
 - [ ] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [ ] T017 Implement idea listing and detail endpoints (`GET /ideas`, `GET /ideas/:ideaId`) with scope checks in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [ ] T018 Implement admin evaluation endpoint `PATCH /ideas/:ideaId/evaluation` in backend/src/controllers/evaluationController.js and backend/src/routes/evaluationRoutes.js
