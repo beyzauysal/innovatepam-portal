@@ -42,7 +42,7 @@
 - [X] T013 Implement role-based middleware for admin and submitter access in backend/src/middleware/roleMiddleware.js
 - [X] T014 Create Idea model with category/status enums and attachment metadata in backend/src/models/Idea.js
 - [X] T015 Configure Multer single-file upload middleware in backend/src/middleware/uploadMiddleware.js
-- [ ] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
+- [X] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [ ] T017 Implement idea listing and detail endpoints (`GET /ideas`, `GET /ideas/:ideaId`) with scope checks in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [ ] T018 Implement admin evaluation endpoint `PATCH /ideas/:ideaId/evaluation` in backend/src/controllers/evaluationController.js and backend/src/routes/evaluationRoutes.js
 - [ ] T019 Add backend validation and consistent error responses for auth, ideas, and evaluation flows in backend/src/middleware/validateRequest.js and backend/src/middleware/errorHandler.js

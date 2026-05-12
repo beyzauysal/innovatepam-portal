@@ -5,6 +5,7 @@ const path = require('path');
 const env = require('./config/env');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
+const ideaRoutes = require('./routes/ideaRoutes');
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/ideas', ideaRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
