@@ -45,7 +45,7 @@
 - [X] T016 Implement idea submission endpoint `POST /ideas` with submitter guard in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [X] T017 Implement idea listing and detail endpoints (`GET /ideas`, `GET /ideas/:ideaId`) with scope checks in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
 - [X] T018 Implement admin evaluation endpoint `PATCH /ideas/:ideaId/evaluation` in backend/src/controllers/evaluationController.js and backend/src/routes/evaluationRoutes.js
-- [ ] T019 Add backend validation and consistent error responses for auth, ideas, and evaluation flows in backend/src/middleware/validateRequest.js and backend/src/middleware/errorHandler.js
+- [X] T019 Add backend validation and consistent error responses for auth, ideas, and evaluation flows in backend/src/middleware/validateRequest.js and backend/src/middleware/errorHandler.js
 
 **Checkpoint**: Backend MVP APIs and middleware are ready for frontend integration.
 
