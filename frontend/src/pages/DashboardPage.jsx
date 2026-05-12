@@ -36,77 +36,80 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <p className="text-gray-600">Loading dashboard...</p>
+      <div className="space-y-3">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="h-12 animate-pulse rounded-lg bg-slate-200" />
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+    <section>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
+        {ideas.length > 0 && (
+          <span className="text-sm text-slate-500">
+            {ideas.length} idea{ideas.length !== 1 ? 's' : ''} total
+          </span>
+        )}
+      </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 mb-6">
+        <p className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
-        </div>
+        </p>
       )}
 
       {ideas.length === 0 ? (
-        <div className="p-8 bg-gray-50 rounded-lg text-center">
-          <p className="text-gray-600">No ideas submitted yet.</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+          <p className="text-sm text-slate-500">No ideas submitted yet.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="text-sm text-gray-600 mb-4">
-            Total ideas: <span className="font-bold">{ideas.length}</span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-gray-100 border-b">
-                  <th className="text-left px-4 py-3 font-semibold">Title</th>
-                  <th className="text-left px-4 py-3 font-semibold">Submitted By</th>
-                  <th className="text-left px-4 py-3 font-semibold">Category</th>
-                  <th className="text-left px-4 py-3 font-semibold">Status</th>
-                  <th className="text-left px-4 py-3 font-semibold">Date</th>
-                  <th className="text-left px-4 py-3 font-semibold">Action</th>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50">
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Title</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Submitted By</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Category</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Date</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {ideas.map((idea) => (
+                <tr key={idea.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <Link to={`/ideas/${idea.id}`} className="font-medium text-slate-900 hover:text-slate-600">
+                      {idea.title}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-600">{idea.creator}</td>
+                  <td className="px-4 py-3 text-sm text-slate-600">{idea.category}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${STATUS_COLORS[idea.status]}`}>
+                      {STATUS_LABELS[idea.status]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-sm text-slate-500">
+                    {new Date(idea.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => handleEvaluate(idea.id)}
+                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+                    >
+                      Evaluate
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {ideas.map((idea) => (
-                  <tr key={idea.id} className="border-b hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <Link to={`/ideas/${idea.id}`} className="text-blue-600 hover:underline">
-                        {idea.title}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{idea.creator}</td>
-                    <td className="px-4 py-3 text-sm">{idea.category}</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[idea.status]}`}>
-                        {STATUS_LABELS[idea.status]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {new Date(idea.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => handleEvaluate(idea.id)}
-                        className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
-                      >
-                        Evaluate
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

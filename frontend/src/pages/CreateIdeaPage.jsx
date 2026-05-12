@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { createIdeaRequest } from '../api/ideaApi';
 import { IDEA_CATEGORIES } from '../utils/ideaConstants';
@@ -62,96 +62,114 @@ function CreateIdeaPage() {
   };
 
   return (
-    <section className="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-semibold">Submit an Idea</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Share your innovation idea with a title, description, category, and attachment.
+    <section className="mx-auto max-w-2xl">
+      <div className="mb-5 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold text-slate-900">Submit an Idea</h1>
+        <Link to="/ideas" className="text-sm text-slate-500 hover:text-slate-900">
+          ← Back to Ideas
+        </Link>
+      </div>
+      <p className="mb-6 text-sm text-slate-500">
+        Share your innovation idea with a title, description, category, and supporting attachment.
       </p>
 
-      <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
-        <div>
-          <label htmlFor="title" className="mb-1 block text-sm font-medium">
-            Title
-          </label>
-          <input
-            id="title"
-            name="title"
-            type="text"
-            value={form.title}
-            onChange={handleChange}
-            maxLength="200"
-            placeholder="Brief idea title"
-            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+      <div className="rounded-xl bg-white p-8 shadow-sm">
+        <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+          <div>
+            <label htmlFor="title" className="mb-1 block text-sm font-medium text-slate-700">
+              Title
+            </label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              value={form.title}
+              onChange={handleChange}
+              maxLength="200"
+              placeholder="A concise idea title"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
+            />
+            <p className="mt-1 text-right text-xs text-slate-400">{form.title.length}/200</p>
+          </div>
 
-        <div>
-          <label htmlFor="description" className="mb-1 block text-sm font-medium">
-            Description
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="Detailed description of your idea"
-            rows="5"
-            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="description" className="mb-1 block text-sm font-medium text-slate-700">
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Describe your idea in detail"
+              rows="5"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
+            />
+          </div>
 
-        <div>
-          <label htmlFor="category" className="mb-1 block text-sm font-medium">
-            Category
-          </label>
-          <select
-            id="category"
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          >
-            {IDEA_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div>
+            <label htmlFor="category" className="mb-1 block text-sm font-medium text-slate-700">
+              Category
+            </label>
+            <select
+              id="category"
+              name="category"
+              value={form.category}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
+            >
+              {IDEA_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div>
-          <label htmlFor="attachment" className="mb-1 block text-sm font-medium">
-            Attachment (PDF, image, or document)
-          </label>
-          <input
-            ref={fileInputRef}
-            id="attachment"
-            name="attachment"
-            type="file"
-            onChange={handleFileChange}
-            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          />
-          {file ? (
-            <p className="mt-2 text-xs text-slate-500">
-              Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
+          <div>
+            <label htmlFor="attachment" className="mb-1 block text-sm font-medium text-slate-700">
+              Attachment <span className="text-slate-400 font-normal">(PDF, image, or document — max 5 MB)</span>
+            </label>
+            <div className="relative">
+              <input
+                ref={fileInputRef}
+                id="attachment"
+                name="attachment"
+                type="file"
+                onChange={handleFileChange}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+              />
+            </div>
+            {file ? (
+              <p className="mt-2 text-xs text-slate-500">
+                Selected: <span className="font-medium">{file.name}</span> ({(file.size / 1024).toFixed(1)} KB)
+              </p>
+            ) : null}
+          </div>
+
+          {error ? (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              {error}
             </p>
           ) : null}
-        </div>
 
-        {error ? (
-          <p className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            {error}
-          </p>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {isSubmitting ? 'Submitting...' : 'Submit Idea'}
-        </button>
-      </form>
+          <div className="flex gap-3 pt-1">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? 'Submitting...' : 'Submit Idea'}
+            </button>
+            <Link
+              to="/ideas"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

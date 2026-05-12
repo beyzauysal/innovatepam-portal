@@ -60,7 +60,12 @@ function IdeaDetailPage() {
   };
 
   if (isLoading) {
-    return <div className="text-sm text-slate-600">Loading idea...</div>;
+    return (
+      <div className="space-y-4">
+        <div className="h-6 w-32 animate-pulse rounded bg-slate-200" />
+        <div className="h-48 animate-pulse rounded-xl bg-slate-200" />
+      </div>
+    );
   }
 
   if (error) {
@@ -89,12 +94,12 @@ function IdeaDetailPage() {
     : null;
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
+    <div className="rounded-xl bg-white p-6 shadow-sm">
+      <div className="mb-5 flex items-center justify-between">
         <button
           type="button"
           onClick={() => navigate('/ideas')}
-          className="text-sm text-slate-600 hover:text-slate-900"
+          className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
         >
           ← Back to Ideas
         </button>
@@ -102,64 +107,55 @@ function IdeaDetailPage() {
           type="button"
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className={`px-3 py-1 text-sm rounded ${
-            isRefreshing
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
-              : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-          }`}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isRefreshing ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
-      <h1 className="text-2xl font-semibold">{idea.title}</h1>
-      <p className="mt-1 text-xs text-slate-500">
-        By {idea.creator} • {idea.category}
+      <div className="mb-1 flex flex-wrap items-start gap-3">
+        <h1 className="flex-1 text-2xl font-semibold text-slate-900">{idea.title}</h1>
+        <span className={`inline-block shrink-0 rounded-full px-3 py-1 text-sm font-medium ${STATUS_COLORS[idea.status]}`}>
+          {STATUS_LABELS[idea.status] || idea.status}
+        </span>
+      </div>
+      <p className="text-sm text-slate-500">
+        By {idea.creator} &middot; {idea.category}
       </p>
 
-      <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+      <div className="mt-6 space-y-5 border-t border-slate-100 pt-5">
         <div>
-          <h2 className="text-sm font-medium text-slate-900">Status</h2>
-          <p className={`mt-1 inline-block px-3 py-1 rounded-full text-sm font-medium ${STATUS_COLORS[idea.status]}`}>
-            {STATUS_LABELS[idea.status] || idea.status}
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-sm font-medium text-slate-900">Description</h2>
-          <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{idea.description}</p>
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Description</h2>
+          <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{idea.description}</p>
         </div>
 
         {idea.feedback ? (
           <div>
-            <h2 className="text-sm font-medium text-slate-900">Feedback</h2>
-            <p className="mt-1 rounded-lg border-l-4 border-blue-400 bg-blue-50 px-3 py-2 text-sm text-slate-700 whitespace-pre-wrap">
+            <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Admin Feedback</h2>
+            <div className="rounded-lg border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3 text-sm text-slate-700 whitespace-pre-wrap">
               {idea.feedback}
-            </p>
+            </div>
           </div>
         ) : null}
 
         {attachmentUrl ? (
           <div>
-            <h2 className="text-sm font-medium text-slate-900">Attachment</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {idea.attachment?.originalName}
-            </p>
+            <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Attachment</h2>
             <a
               href={attachmentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-block text-sm text-slate-900 underline"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
             >
-              Download or view
+              📎 {idea.attachment?.originalName}
             </a>
           </div>
         ) : null}
 
-        <div className="border-t border-slate-200 pt-3">
-          <p className="text-xs text-slate-500">
-            Created {new Date(idea.createdAt).toLocaleDateString()}{' '}
-            {idea.createdAt && new Date(idea.createdAt).toLocaleTimeString()}
+        <div className="border-t border-slate-100 pt-3">
+          <p className="text-xs text-slate-400">
+            Submitted {new Date(idea.createdAt).toLocaleDateString()} at{' '}
+            {new Date(idea.createdAt).toLocaleTimeString()}
           </p>
         </div>
       </div>

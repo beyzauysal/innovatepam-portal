@@ -89,23 +89,24 @@ export default function AdminEvaluationPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <p className="text-gray-600">Loading idea...</p>
+      <div className="space-y-4">
+        <div className="h-6 w-40 animate-pulse rounded bg-slate-200" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
       </div>
     );
   }
 
   if (error && !idea) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+      <div className="rounded-xl bg-white p-8 shadow-sm">
+        <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
-        </div>
+        </p>
         <button
           onClick={() => navigate('/admin/dashboard')}
-          className="mt-4 px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
+          className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
         >
-          Back to Dashboard
+          ← Back to Dashboard
         </button>
       </div>
     );
@@ -113,63 +114,69 @@ export default function AdminEvaluationPage() {
 
   if (!idea) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <p className="text-gray-600">No idea to evaluate.</p>
-      </div>
+      <div className="text-sm text-slate-600">No idea to evaluate.</div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-6">Evaluate Idea</h1>
+    <section>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Evaluate Idea</h1>
+        <button
+          type="button"
+          onClick={() => navigate('/admin/dashboard')}
+          className="text-sm text-slate-500 hover:text-slate-900"
+        >
+          ← Dashboard
+        </button>
+      </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 mb-6">
+        <p className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
-        </div>
+        </p>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Idea Summary (Read-Only) */}
         <div className="lg:col-span-2">
-          <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
-            <h2 className="text-2xl font-bold mb-2">{idea.title}</h2>
-            <div className="mb-4 space-y-2">
-              <p className="text-sm text-gray-600">
-                <strong>Submitted by:</strong> {idea.creator}
-              </p>
-              <p className="text-sm text-gray-600">
-                <strong>Category:</strong> {idea.category}
-              </p>
-              <p className="text-sm text-gray-600">
-                <strong>Created:</strong> {new Date(idea.createdAt).toLocaleDateString()} at{' '}
-                {new Date(idea.createdAt).toLocaleTimeString()}
-              </p>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-1 flex flex-wrap items-start gap-3">
+              <h2 className="flex-1 text-xl font-semibold text-slate-900">{idea.title}</h2>
+              <span className={`inline-block shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_COLORS[idea.status]}`}>
+                {STATUS_LABELS[idea.status]}
+              </span>
             </div>
+            <p className="mb-4 text-sm text-slate-500">
+              {idea.creator} &middot; {idea.category} &middot;{' '}
+              {new Date(idea.createdAt).toLocaleDateString()}
+            </p>
 
             <div className="mb-4">
-              <h3 className="font-semibold mb-2">Description</h3>
-              <p className="text-gray-700 whitespace-pre-wrap">{idea.description}</p>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Description</h3>
+              <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{idea.description}</p>
             </div>
 
             {idea.attachment && (
-              <div className="mb-4 p-4 bg-gray-50 rounded border border-gray-200">
-                <h3 className="font-semibold mb-2">Attachment</h3>
+              <div className="mb-4">
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Attachment</h3>
                 <a
                   href={`http://localhost:5000${idea.attachment.relativePath}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                 >
-                  {idea.attachment.originalName}
+                  📎 {idea.attachment.originalName}
                 </a>
               </div>
             )}
 
             {idea.feedback && (
-              <div className="mb-4 p-4 bg-blue-50 rounded border border-blue-200">
-                <h3 className="font-semibold mb-2">Previous Feedback</h3>
-                <p className="text-gray-700 whitespace-pre-wrap">{idea.feedback}</p>
+              <div>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Current Feedback</h3>
+                <div className="rounded-lg border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3 text-sm text-slate-700 whitespace-pre-wrap">
+                  {idea.feedback}
+                </div>
               </div>
             )}
           </div>
@@ -179,14 +186,14 @@ export default function AdminEvaluationPage() {
         <div className="lg:col-span-1">
           <form
             onSubmit={handleSubmit}
-            className="bg-white border border-gray-200 rounded-lg p-6 sticky top-4"
+            className="sticky top-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
           >
-            <h3 className="font-bold text-lg mb-4">Evaluation</h3>
+            <h3 className="mb-4 text-base font-semibold text-slate-900">Evaluation</h3>
 
             {/* Status Dropdown */}
             <div className="mb-4">
-              <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-2">
-                Status *
+              <label htmlFor="status" className="mb-1 block text-sm font-medium text-slate-700">
+                Status <span className="text-rose-500">*</span>
               </label>
               <select
                 id="status"
@@ -195,8 +202,8 @@ export default function AdminEvaluationPage() {
                   setStatus(e.target.value);
                   setFormErrors({ ...formErrors, status: '' });
                 }}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  formErrors.status ? 'border-red-500' : 'border-gray-300'
+                className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200 ${
+                  formErrors.status ? 'border-rose-400' : 'border-slate-300 focus:border-slate-400'
                 }`}
               >
                 <option value="">-- Select Status --</option>
@@ -207,13 +214,13 @@ export default function AdminEvaluationPage() {
                 ))}
               </select>
               {formErrors.status && (
-                <p className="text-red-500 text-sm mt-1">{formErrors.status}</p>
+                <p className="mt-1 text-xs text-rose-600">{formErrors.status}</p>
               )}
             </div>
 
             {/* Feedback Textarea */}
-            <div className="mb-6">
-              <label htmlFor="feedback" className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="mb-5">
+              <label htmlFor="feedback" className="mb-1 block text-sm font-medium text-slate-700">
                 Feedback
               </label>
               <textarea
@@ -223,45 +230,37 @@ export default function AdminEvaluationPage() {
                   setFeedback(e.target.value);
                   setFormErrors({ ...formErrors, feedback: '' });
                 }}
-                placeholder="Add feedback for the submitter..."
+                placeholder="Add feedback visible to the submitter..."
                 rows="6"
                 maxLength="1000"
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  formErrors.feedback ? 'border-red-500' : 'border-gray-300'
+                className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200 ${
+                  formErrors.feedback ? 'border-rose-400' : 'border-slate-300 focus:border-slate-400'
                 }`}
               />
-              <p className="text-xs text-gray-500 mt-1">
-                {feedback.length}/1000
-              </p>
+              <p className="mt-1 text-right text-xs text-slate-400">{feedback.length}/1000</p>
               {formErrors.feedback && (
-                <p className="text-red-500 text-sm mt-1">{formErrors.feedback}</p>
+                <p className="mt-1 text-xs text-rose-600">{formErrors.feedback}</p>
               )}
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full py-2 px-4 rounded-lg font-medium ${
-                submitting
-                  ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
-              }`}
+              className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? 'Submitting...' : 'Submit Evaluation'}
+              {submitting ? 'Saving...' : 'Save Evaluation'}
             </button>
 
-            {/* Cancel Button */}
             <button
               type="button"
               onClick={() => navigate('/admin/dashboard')}
-              className="w-full py-2 px-4 rounded-lg font-medium mt-2 bg-gray-200 text-gray-800 hover:bg-gray-300"
+              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
           </form>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
