@@ -1,8 +1,8 @@
 const express = require('express');
 
-const { submitIdea, updateDraftIdea, listIdeas, getIdea } = require('../controllers/ideaController');
+const { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage } = require('../controllers/ideaController');
 const authMiddleware = require('../middleware/authMiddleware');
-const { requireSubmitter } = require('../middleware/roleMiddleware');
+const { requireSubmitter, requireAdmin } = require('../middleware/roleMiddleware');
 const { uploadCombined } = require('../middleware/uploadMiddleware');
 const evaluationRoutes = require('./evaluationRoutes');
 
@@ -23,6 +23,9 @@ router.get('/', validateIdeaListFilters, listIdeas);
 
 // GET /api/ideas/:ideaId  – authenticated (ownership checked in controller)
 router.get('/:ideaId', getIdea);
+
+// PATCH /api/ideas/:ideaId/review  – admin only (move through review stages)
+router.patch('/:ideaId/review', requireAdmin, moveToNextStage);
 
 // PATCH /api/ideas/:ideaId/evaluation  – admin only
 router.use('/:ideaId/evaluation', evaluationRoutes);

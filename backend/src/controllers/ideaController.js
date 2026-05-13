@@ -1,4 +1,4 @@
-const { Idea, CATEGORIES } = require('../models/Idea');
+const { Idea, CATEGORIES, REVIEW_STAGES } = require('../models/Idea');
 const asyncHandler = require('../utils/asyncHandler');
 
 const normalizeAttachmentFromFile = (file) => ({
@@ -247,7 +247,85 @@ const getIdea = asyncHandler(async (req, res) => {
     attachment: attachmentResponse,
     attachments: attachmentsResponse,
     feedback: idea.feedback ?? null,
+    currentReviewStage: idea.currentReviewStage ?? null,
+    reviewStageHistory: idea.reviewStageHistory ?? [],
   });
 });
 
-module.exports = { submitIdea, updateDraftIdea, listIdeas, getIdea };
+// PATCH /api/ideas/:ideaId/review  – admin only (move to next review stage)
+const moveToNextStage = asyncHandler(async (req, res) => {
+  const { comment } = req.body;
+  const ideaId = req.params.ideaId;
+
+  const idea = await Idea.findById(ideaId);
+
+  if (!idea) {
+    const error = new Error('Idea not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // Draft ideas cannot enter review stages
+  if (idea.status === 'draft') {
+    const error = new Error('Draft ideas cannot enter review stages');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Ensure idea is submitted or in review
+  if (!['submitted', 'under review', 'accepted', 'rejected'].includes(idea.status)) {
+    const error = new Error('Idea must be submitted or in review to move through stages');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Determine next stage
+  let nextStage;
+  if (!idea.currentReviewStage) {
+    nextStage = REVIEW_STAGES[0]; // 'initial screening'
+  } else {
+    const currentIndex = REVIEW_STAGES.indexOf(idea.currentReviewStage);
+    if (currentIndex < 0) {
+      const error = new Error('Invalid current review stage');
+      error.statusCode = 500;
+      throw error;
+    }
+    if (currentIndex >= REVIEW_STAGES.length - 1) {
+      const error = new Error('Idea is already at the final stage');
+      error.statusCode = 400;
+      throw error;
+    }
+    nextStage = REVIEW_STAGES[currentIndex + 1];
+  }
+
+  // Add to history
+  if (!idea.reviewStageHistory) {
+    idea.reviewStageHistory = [];
+  }
+
+  idea.reviewStageHistory.push({
+    stage: nextStage,
+    action: `Moved to ${nextStage}`,
+    comment: comment || null,
+    reviewedById: req.user._id,
+    reviewedAt: new Date(),
+  });
+
+  // Update current stage
+  idea.currentReviewStage = nextStage;
+
+  // If not yet in a review status, update status to 'under review'
+  if (idea.status === 'submitted') {
+    idea.status = 'under review';
+  }
+
+  await idea.save();
+
+  res.status(200).json({
+    id: idea._id,
+    currentReviewStage: idea.currentReviewStage,
+    reviewStageHistory: idea.reviewStageHistory,
+  });
+});
+
+module.exports = { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage };

@@ -10,6 +10,8 @@ const CATEGORIES = [
 
 const STATUSES = ['draft', 'submitted', 'under review', 'accepted', 'rejected'];
 
+const REVIEW_STAGES = ['initial screening', 'technical review', 'business impact assessment', 'final decision'];
+
 const attachmentSchema = new mongoose.Schema(
   {
     originalName: { type: String, required: true },
@@ -18,6 +20,39 @@ const attachmentSchema = new mongoose.Schema(
     mimeType: { type: String, required: true },
     size: { type: Number, default: 0 },
     url: { type: String, default: null },
+  },
+  { _id: false }
+);
+
+const reviewStageHistorySchema = new mongoose.Schema(
+  {
+    stage: {
+      type: String,
+      enum: {
+        values: REVIEW_STAGES,
+        message: 'Invalid review stage',
+      },
+      required: true,
+    },
+    action: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    comment: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    reviewedById: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    reviewedAt: {
+      type: Date,
+      default: () => new Date(),
+    },
   },
   { _id: false }
 );
@@ -85,10 +120,24 @@ const ideaSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    currentReviewStage: {
+      type: String,
+      enum: {
+        values: REVIEW_STAGES,
+        message: 'Invalid review stage',
+      },
+      default: null,
+    },
+    reviewStageHistory: [
+      {
+        type: reviewStageHistorySchema,
+        default: [],
+      },
+    ],
   },
   { timestamps: true }
 );
 
 const Idea = mongoose.model('Idea', ideaSchema);
 
-module.exports = { Idea, CATEGORIES, STATUSES };
+module.exports = { Idea, CATEGORIES, STATUSES, REVIEW_STAGES };

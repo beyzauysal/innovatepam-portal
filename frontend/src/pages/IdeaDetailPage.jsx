@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { getIdeaRequest } from '../api/ideaApi';
-import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
+import { STATUS_LABELS, STATUS_COLORS, STAGE_LABELS, STAGE_COLORS } from '../utils/evaluationValidation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
@@ -201,6 +201,45 @@ function IdeaDetailPage() {
             <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Admin Feedback</h2>
             <div className="rounded-lg border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3 text-sm text-slate-700 whitespace-pre-wrap">
               {idea.feedback}
+            </div>
+          </div>
+        ) : null}
+
+        {idea.reviewStageHistory && idea.reviewStageHistory.length > 0 ? (
+          <div>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Review Stage History</h2>
+            <div className="space-y-3">
+              {idea.reviewStageHistory.map((entry, idx) => (
+                <div key={idx} className="flex gap-3">
+                  <div className="flex flex-col items-center">
+                    <div className={`rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-white ${
+                      idx === idea.reviewStageHistory.length - 1 
+                        ? 'bg-slate-500' 
+                        : 'bg-slate-300'
+                    }`}>
+                      {idx + 1}
+                    </div>
+                    {idx < idea.reviewStageHistory.length - 1 && (
+                      <div className="w-0.5 h-12 bg-slate-200 mt-2" />
+                    )}
+                  </div>
+                  <div className="flex-1 pb-4">
+                    <div className="flex items-center gap-2">
+                      <span className={`inline-block rounded-full px-2 py-1 text-xs font-medium ${STAGE_COLORS[entry.stage]}`}>
+                        {STAGE_LABELS[entry.stage] || entry.stage}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {new Date(entry.reviewedAt).toLocaleDateString()} at {new Date(entry.reviewedAt).toLocaleTimeString()}
+                      </span>
+                    </div>
+                    {entry.comment ? (
+                      <p className="mt-2 text-sm text-slate-700 rounded bg-slate-50 px-3 py-2 border border-slate-200">
+                        {entry.comment}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ) : null}
