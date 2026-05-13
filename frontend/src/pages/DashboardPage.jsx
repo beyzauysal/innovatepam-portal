@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { listIdeasRequest } from '../api/ideaApi';
 import { getDashboardSummary } from '../api/dashboardApi';
 import ErrorBanner from '../components/ErrorBanner';
-import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
+import { STATUS_LABELS, STATUS_COLORS, getScoreBand } from '../utils/evaluationValidation';
 
 export default function DashboardPage() {
   const { role } = useAuth();
@@ -112,6 +112,29 @@ export default function DashboardPage() {
               <div className="h-2 rounded bg-green-400" style={{ width: `${summary.acceptanceRate}%` }} />
             </div>
           </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-2 text-xs font-medium text-slate-500 uppercase">Average Platform Score</div>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl font-bold text-slate-900">
+                {summary.avgPlatformScore !== null && summary.avgPlatformScore !== undefined
+                  ? summary.avgPlatformScore.toFixed(1)
+                  : '--'}
+              </span>
+              <span className="text-xs text-slate-500">out of 5</span>
+            </div>
+            <div className="mt-2 text-xs text-slate-500">
+              {summary.avgPlatformScore !== null && summary.avgPlatformScore !== undefined
+                ? 'Across all scored ideas'
+                : 'No scored ideas yet'}
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-2 text-xs font-medium text-slate-500 uppercase">Best Category by Score</div>
+            <div className="text-2xl font-bold text-slate-900">{summary.bestCategory || '--'}</div>
+            <div className="mt-2 text-xs text-slate-500">
+              {summary.bestCategory ? 'Highest average scoring category' : 'No category scores yet'}
+            </div>
+          </div>
           {/* Category Distribution */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm col-span-2">
             <div className="mb-2 text-xs font-medium text-slate-500 uppercase">Category Distribution</div>
@@ -127,8 +150,79 @@ export default function DashboardPage() {
               ))}
             </div>
           </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm col-span-2 lg:col-span-1">
+            <div className="mb-3 text-xs font-medium text-slate-500 uppercase">Score Distribution</div>
+            <div className="space-y-3">
+              {['0-20%', '21-40%', '41-60%', '61-80%', '81-99%', '100%'].map((label, index) => (
+                <div key={label} className="flex items-center gap-3">
+                  <span className="w-16 text-xs text-slate-600">{label}</span>
+                  <div className="h-2 flex-1 rounded bg-slate-100">
+                    <div
+                      className="h-2 rounded bg-indigo-400"
+                      style={{
+                        width: `${summary.highestRated?.length || summary.total ? ((summary.scoreDistribution?.[index] || 0) / Math.max((summary.scoreDistribution || []).reduce((sum, value) => sum + value, 0), 1)) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="w-6 text-right text-xs text-slate-500">{summary.scoreDistribution?.[index] || 0}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
+
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">Top Rated Ideas</h2>
+          <span className="text-xs text-slate-500">
+            {(summary?.highestRated || []).length} ranked
+          </span>
+        </div>
+
+        {!summary?.highestRated || summary.highestRated.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-sm text-slate-500">
+            No top-rated ideas yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {summary.highestRated.map((idea) => {
+              const scoreBand = getScoreBand(idea.percentageScore || 0);
+
+              return (
+                <div key={idea.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+                  <div className="flex items-start gap-4">
+                    <div className="rounded-full bg-slate-900 px-3 py-2 text-sm font-semibold text-white">
+                      #{idea.ranking}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-slate-900">{idea.title}</div>
+                      <div className="mt-1 text-xs text-slate-500">
+                        {idea.isBlindReview ? (
+                          <span className="font-semibold text-slate-700">Anonymous Submitter</span>
+                        ) : null}
+                        {idea.category && (
+                          <>
+                            {idea.isBlindReview ? ' • ' : ''}{idea.category}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 md:justify-end">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${scoreBand.badgeClass}`}>
+                      {scoreBand.label}
+                    </span>
+                    <div className="text-sm font-semibold text-slate-900">{idea.averageScore?.toFixed(1) || '0.0'}/5</div>
+                    <div className="text-xs text-slate-500">{idea.percentageScore || 0}%</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
@@ -148,6 +242,7 @@ export default function DashboardPage() {
                   <th className="px-4 py-2 text-left font-medium text-slate-600">Title</th>
                   <th className="px-4 py-2 text-left font-medium text-slate-600">Submitter</th>
                   <th className="px-4 py-2 text-left font-medium text-slate-600">Category</th>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Score</th>
                   <th className="px-4 py-2 text-left font-medium text-slate-600">Status</th>
                   <th className="px-4 py-2 text-left font-medium text-slate-600">Created</th>
                   <th className="px-4 py-2 text-right font-medium text-slate-600">Action</th>
@@ -157,8 +252,24 @@ export default function DashboardPage() {
                 {ideas.map((idea) => (
                   <tr key={idea.id}>
                     <td className="px-4 py-3 text-slate-900">{idea.title}</td>
-                    <td className="px-4 py-3 text-slate-600">{idea.creator}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {idea.isBlindReview ? (
+                        <span className="font-semibold text-slate-700">Anonymous Submitter</span>
+                      ) : (
+                        <span>{idea.creator}</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-slate-600">{idea.category}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {idea.averageScore !== null && idea.averageScore !== undefined ? (
+                        <div>
+                          <div className="font-medium text-slate-800">{idea.averageScore.toFixed(1)}/5</div>
+                          <div className="text-xs text-slate-500">{idea.percentageScore || 0}%</div>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">Not scored</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_COLORS[idea.status]}`}

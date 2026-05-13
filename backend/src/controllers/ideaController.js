@@ -1,3 +1,8 @@
+
+
+
+// ...existing code...
+
 const { Idea, CATEGORIES, REVIEW_STAGES } = require('../models/Idea');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -177,14 +182,26 @@ const listIdeas = asyncHandler(async (req, res) => {
 
   const ideas = await Idea.find(filter).sort({ createdAt: -1 }).lean();
 
-  const summaries = ideas.map((idea) => ({
-    id: idea._id,
-    title: idea.title,
-    category: idea.category,
-    status: idea.status,
-    creator: idea.creatorNameSnapshot,
-    createdAt: idea.createdAt,
-  }));
+  const summaries = ideas.map((idea) => {
+    const isBlindReview =
+      req.user.role === 'admin' &&
+      Boolean(idea.currentReviewStage) &&
+      idea.status === 'under review';
+
+    return {
+      id: idea._id,
+      title: idea.title,
+      category: idea.category,
+      status: idea.status,
+      creator: isBlindReview ? 'Anonymous Submitter' : idea.creatorNameSnapshot,
+      createdAt: idea.createdAt,
+      isBlindReview,
+      totalScore: idea.totalScore ?? null,
+      averageScore: idea.averageScore ?? null,
+      maxPossibleScore: idea.maxPossibleScore ?? 30,
+      percentageScore: idea.percentageScore ?? null,
+    };
+  });
 
   res.status(200).json(summaries);
 });
@@ -236,12 +253,25 @@ const getIdea = asyncHandler(async (req, res) => {
     url: getAttachmentUrl(att.relativePath),
   }));
 
+  // Blind review: hide creator info for admin/jury during review stages
+  let creatorField = idea.creatorNameSnapshot;
+  let hideIdentity = false;
+  // Only hide if user is admin/jury and idea is in review (not draft/submitted)
+  if (
+    req.user.role === 'admin' &&
+    idea.currentReviewStage &&
+    ['under review'].includes(idea.status)
+  ) {
+    creatorField = 'Anonymous Submitter';
+    hideIdentity = true;
+  }
+
   res.status(200).json({
     id: idea._id,
     title: idea.title,
     category: idea.category,
     status: idea.status,
-    creator: idea.creatorNameSnapshot,
+    creator: creatorField,
     createdAt: idea.createdAt,
     description: idea.description,
     attachment: attachmentResponse,
@@ -249,6 +279,13 @@ const getIdea = asyncHandler(async (req, res) => {
     feedback: idea.feedback ?? null,
     currentReviewStage: idea.currentReviewStage ?? null,
     reviewStageHistory: idea.reviewStageHistory ?? [],
+    scores: idea.scores ?? [],
+    totalScore: idea.totalScore ?? null,
+    averageScore: idea.averageScore ?? null,
+    maxPossibleScore: idea.maxPossibleScore ?? 30,
+    percentageScore: idea.percentageScore ?? null,
+    scoreDistribution: idea.scoreDistribution ?? [],
+    isBlindReview: hideIdentity,
   });
 });
 
@@ -328,4 +365,42 @@ const moveToNextStage = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage };
+// GET /api/ideas/top-rated – admin only, sorted by score
+const getTopRatedIdeas = asyncHandler(async (req, res) => {
+  // Only non-draft ideas
+  const ideas = await Idea.find({ status: { $ne: 'draft' }, averageScore: { $ne: null } })
+    .sort({ averageScore: -1, percentageScore: -1, createdAt: 1 })
+    .lean();
+
+  // Assign ranking
+  ideas.forEach((idea, idx) => {
+    idea.ranking = idx + 1;
+  });
+
+  res.status(200).json(
+    ideas.map((idea) => {
+      // Blind review: hide creator info for admin/jury during review stages
+      const isBlindReview =
+        Boolean(idea.currentReviewStage) &&
+        idea.status === 'under review';
+
+      return {
+        id: idea._id,
+        title: idea.title,
+        category: idea.category,
+        status: idea.status,
+        creator: isBlindReview ? 'Anonymous Submitter' : idea.creatorNameSnapshot,
+        createdAt: idea.createdAt,
+        averageScore: idea.averageScore,
+        percentageScore: idea.percentageScore,
+        ranking: idea.ranking,
+        totalScore: idea.totalScore,
+        scoreDistribution: idea.scoreDistribution || [],
+        currentReviewStage: idea.currentReviewStage || null,
+        isBlindReview,
+      };
+    })
+  );
+});
+
+module.exports = { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage, getTopRatedIdeas };

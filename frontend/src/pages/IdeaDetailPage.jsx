@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { getIdeaRequest } from '../api/ideaApi';
-import { STATUS_LABELS, STATUS_COLORS, STAGE_LABELS, STAGE_COLORS } from '../utils/evaluationValidation';
+import {
+  STATUS_LABELS,
+  STATUS_COLORS,
+  STAGE_LABELS,
+  STAGE_COLORS,
+  SCORE_DIMENSIONS,
+  getScoreBand,
+} from '../utils/evaluationValidation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
@@ -91,6 +98,24 @@ function IdeaDetailPage() {
   if (!idea) {
     return null;
   }
+
+  const latestScore = Array.isArray(idea.scores) && idea.scores.length > 0
+    ? idea.scores[idea.scores.length - 1]
+    : null;
+  const scoreBand = idea.percentageScore !== null && idea.percentageScore !== undefined
+    ? getScoreBand(idea.percentageScore)
+    : null;
+  const scoreBreakdown = latestScore
+    ? SCORE_DIMENSIONS.map((dimension) => ({
+        ...dimension,
+        value: latestScore[dimension.key],
+      }))
+    : Array.isArray(idea.scoreDistribution) && idea.scoreDistribution.length === SCORE_DIMENSIONS.length
+      ? SCORE_DIMENSIONS.map((dimension, index) => ({
+          ...dimension,
+          value: idea.scoreDistribution[index],
+        }))
+      : [];
 
   // Handle both Phase 2 (single attachment) and Phase 3 (multiple attachments)
   const renderAttachments = () => {
@@ -181,7 +206,11 @@ function IdeaDetailPage() {
         </span>
       </div>
       <p className="text-sm text-slate-500">
-        By {idea.creator} &middot; {idea.category}
+        {idea.isBlindReview
+          ? <span className="font-semibold text-slate-700">Anonymous Submitter</span>
+          : <>By {idea.creator}</>
+        }
+        {' '} &middot; {idea.category}
       </p>
 
       <div className="mt-6 space-y-5 border-t border-slate-100 pt-5">
@@ -204,6 +233,67 @@ function IdeaDetailPage() {
             </div>
           </div>
         ) : null}
+
+        <div>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Score Summary</h2>
+          {scoreBand ? (
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-slate-900">
+                    {idea.totalScore}/{idea.maxPossibleScore} total score
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {idea.averageScore?.toFixed(1) || '0.0'}/5 average
+                  </div>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${scoreBand.badgeClass}`}>
+                  {scoreBand.label}
+                </span>
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+                  <span>{idea.percentageScore}% overall</span>
+                  <span>{scoreBand.recommendation}</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className={`h-full rounded-full ${scoreBand.progressClass}`}
+                    style={{ width: `${idea.percentageScore}%` }}
+                  />
+                </div>
+              </div>
+
+              {scoreBreakdown.length > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {scoreBreakdown.map((dimension) => (
+                    <div key={dimension.key} className="rounded-lg border border-slate-200 bg-white px-3 py-3">
+                      <div className="text-sm font-medium text-slate-800">{dimension.label}</div>
+                      <div className="mt-1 text-xs text-slate-500">{dimension.description}</div>
+                      <div className="mt-3 flex items-center justify-between">
+                        <span className="text-xs text-slate-500">Rating</span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                          {dimension.value}/5
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {latestScore?.scoredAt ? (
+                <p className="text-xs text-slate-400">
+                  Last scored on {new Date(latestScore.scoredAt).toLocaleDateString()} at {new Date(latestScore.scoredAt).toLocaleTimeString()}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-sm text-slate-500">
+              No evaluation scores yet.
+            </div>
+          )}
+        </div>
 
         {idea.reviewStageHistory && idea.reviewStageHistory.length > 0 ? (
           <div>

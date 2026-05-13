@@ -1,6 +1,6 @@
-const express = require('express');
 
-const { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage } = require('../controllers/ideaController');
+const express = require('express');
+const { submitIdea, updateDraftIdea, listIdeas, getIdea, moveToNextStage, getTopRatedIdeas } = require('../controllers/ideaController');
 const authMiddleware = require('../middleware/authMiddleware');
 const { requireSubmitter, requireAdmin } = require('../middleware/roleMiddleware');
 const { uploadCombined } = require('../middleware/uploadMiddleware');
@@ -10,6 +10,9 @@ const router = express.Router();
 
 // All idea routes require authentication
 router.use(authMiddleware);
+
+// GET /api/ideas/top-rated – admin only
+router.get('/top-rated', requireAdmin, getTopRatedIdeas);
 
 // POST /api/ideas  – submitter only (supports Phase 2 single + Phase 3 multiple files)
 router.post('/', requireSubmitter, uploadCombined, submitIdea);
