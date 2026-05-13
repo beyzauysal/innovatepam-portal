@@ -136,10 +136,10 @@
 
 ### Implementation for User Story 5
 
-- [ ] T045 [US5] Implement admin dashboard aggregation endpoint `GET /admin/dashboard` in backend/src/controllers/dashboardController.js and backend/src/routes/adminRoutes.js
-- [ ] T046 [P] [US5] Create dashboard analytics API client in frontend/src/api/dashboardApi.js
-- [ ] T047 [US5] Render status/category charts and acceptance rate with Recharts in frontend/src/pages/DashboardPage.jsx
-- [ ] T048 [US5] Add dashboard loading/error/fallback states in frontend/src/pages/DashboardPage.jsx
+- [X] T045 [US5] Implement admin dashboard aggregation endpoint `GET /admin/dashboard` in backend/src/controllers/dashboardController.js and backend/src/routes/adminRoutes.js
+- [X] T046 [P] [US5] Create dashboard analytics API client in frontend/src/api/dashboardApi.js
+- [X] T047 [US5] Render status/category charts and acceptance rate with Recharts in frontend/src/pages/DashboardPage.jsx
+- [X] T048 [US5] Add dashboard loading/error/fallback states in frontend/src/pages/DashboardPage.jsx
 
 **Checkpoint**: Bonus analytics dashboard is available for admin users.
 
