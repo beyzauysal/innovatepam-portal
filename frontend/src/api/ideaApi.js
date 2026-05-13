@@ -5,7 +5,17 @@ export const createIdeaRequest = async (payload) => {
   formData.append('title', payload.title);
   formData.append('description', payload.description);
   formData.append('category', payload.category);
-  formData.append('attachment', payload.attachment);
+
+  // Support both Phase 2 (single attachment) and Phase 3 (multiple attachments)
+  if (payload.attachment) {
+    // Phase 2: backward compatibility with single file
+    formData.append('attachment', payload.attachment);
+  } else if (payload.attachments && payload.attachments.length > 0) {
+    // Phase 3: multiple files
+    payload.attachments.forEach((file) => {
+      formData.append('attachments', file);
+    });
+  }
 
   const { data } = await client.post('/ideas', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

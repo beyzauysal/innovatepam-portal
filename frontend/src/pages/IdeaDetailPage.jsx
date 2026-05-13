@@ -4,6 +4,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getIdeaRequest } from '../api/ideaApi';
 import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
+
 function IdeaDetailPage() {
   const { ideaId } = useParams();
   const navigate = useNavigate();
@@ -89,9 +92,67 @@ function IdeaDetailPage() {
     return null;
   }
 
-  const attachmentUrl = idea.attachment?.relativePath
-    ? `/uploads/${idea.attachment.relativePath}`
-    : null;
+  // Handle both Phase 2 (single attachment) and Phase 3 (multiple attachments)
+  const renderAttachments = () => {
+    const allAttachments = [];
+
+    // Phase 2: single attachment
+    if (idea.attachment) {
+      allAttachments.push({
+        ...idea.attachment,
+        phase: 'single',
+      });
+    }
+
+    // Phase 3: multiple attachments
+    if (idea.attachments && idea.attachments.length > 0) {
+      allAttachments.push(
+        ...idea.attachments.map((att) => ({
+          ...att,
+          phase: 'multiple',
+        }))
+      );
+    }
+
+    if (allAttachments.length === 0) return null;
+
+    return (
+      <div>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          {allAttachments.length === 1 ? 'Attachment' : 'Attachments'}
+        </h2>
+        <div className="space-y-2">
+          {allAttachments.map((att, idx) => {
+            const attachmentUrl =
+              att.url ||
+              (att.relativePath
+                ? `${BACKEND_ORIGIN}/uploads/${encodeURIComponent(att.relativePath)}`
+                : null);
+
+            if (!attachmentUrl) return null;
+
+            return (
+              <a
+                key={idx}
+                href={attachmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+              >
+                <span>📎</span>
+                <span className="truncate flex-1">{att.originalName}</span>
+                {att.size ? (
+                  <span className="text-xs text-slate-500 shrink-0">
+                    {(att.size / 1024).toFixed(1)} KB
+                  </span>
+                ) : null}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="rounded-xl bg-white p-6 shadow-sm">
@@ -138,19 +199,7 @@ function IdeaDetailPage() {
           </div>
         ) : null}
 
-        {attachmentUrl ? (
-          <div>
-            <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Attachment</h2>
-            <a
-              href={attachmentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
-            >
-              📎 {idea.attachment?.originalName}
-            </a>
-          </div>
-        ) : null}
+        {renderAttachments()}
 
         <div className="border-t border-slate-100 pt-3">
           <p className="text-xs text-slate-400">

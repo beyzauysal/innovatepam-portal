@@ -4,6 +4,34 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createIdeaRequest } from '../api/ideaApi';
 import { IDEA_CATEGORIES } from '../utils/ideaConstants';
 
+// Allowed file types for Phase 3 multi-media support
+const ALLOWED_FILE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+];
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_FILES = 3;
+
+const getFileKey = (file) => `${file.name}:${file.size}:${file.type}:${file.lastModified}`;
+
+// Validate a single file
+const validateFile = (file) => {
+  if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    return `File type not allowed: ${file.name}. Allowed: JPG, PNG, GIF, WebP, PDF, DOC, DOCX, TXT`;
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    return `File too large: ${file.name}. Max size is 5 MB.`;
+  }
+  return null;
+};
+
 function CreateIdeaPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -16,7 +44,7 @@ function CreateIdeaPage() {
     processDesc: '', // For Process Improvement
     clientName: '', // For Client Solution
   });
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,10 +61,60 @@ function CreateIdeaPage() {
   };
 
   const handleFileChange = (event) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      setFile(selectedFile);
+    const selectedFiles = Array.from(event.target.files || []);
+
+    if (selectedFiles.length === 0) {
+      return;
     }
+
+    // Validate each file
+    for (const f of selectedFiles) {
+      const fileError = validateFile(f);
+      if (fileError) {
+        setError(fileError);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        return;
+      }
+    }
+
+    const existingFileKeys = new Set(files.map(getFileKey));
+    const nextFiles = [...files];
+    let duplicateCount = 0;
+
+    for (const file of selectedFiles) {
+      const key = getFileKey(file);
+      if (existingFileKeys.has(key)) {
+        duplicateCount += 1;
+        continue;
+      }
+      existingFileKeys.add(key);
+      nextFiles.push(file);
+    }
+
+    if (nextFiles.length > MAX_FILES) {
+      setError(`Maximum ${MAX_FILES} files allowed. You currently have ${files.length} and tried to add ${selectedFiles.length}.`);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    setFiles(nextFiles);
+    if (duplicateCount > 0) {
+      setError(`${duplicateCount} duplicate file${duplicateCount > 1 ? 's were' : ' was'} skipped.`);
+    } else {
+      setError('');
+    }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeFile = (index) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (event) => {
@@ -44,8 +122,8 @@ function CreateIdeaPage() {
     setError('');
 
     // Validate required fields
-    if (!form.title.trim() || !form.description.trim() || !form.category || !file) {
-      setError('All fields including a file are required.');
+    if (!form.title.trim() || !form.description.trim() || !form.category || files.length === 0) {
+      setError('All fields including at least one file are required.');
       return;
     }
 
@@ -63,19 +141,14 @@ function CreateIdeaPage() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError('File must be smaller than 5 MB.');
-      return;
-    }
-
     try {
       setIsSubmitting(true);
-      // Only send the standard fields to backend (MVP schema unchanged)
+      // Send with multiple files (Phase 3)
       await createIdeaRequest({
         title: form.title.trim(),
         description: form.description.trim(),
         category: form.category,
-        attachment: file,
+        attachments: files, // Phase 3: multiple files
       });
       navigate('/ideas', { replace: true });
     } catch (requestError) {
@@ -209,24 +282,42 @@ function CreateIdeaPage() {
           )}
 
           <div>
-            <label htmlFor="attachment" className="mb-1 block text-sm font-medium text-slate-700">
-              Attachment <span className="text-slate-400 font-normal">(PDF, image, or document — max 5 MB)</span>
+            <label htmlFor="attachments" className="mb-1 block text-sm font-medium text-slate-700">
+              Attachments <span className="text-slate-400 font-normal">(1-3 files, max 5 MB each)</span>
             </label>
             <div className="relative">
               <input
                 ref={fileInputRef}
-                id="attachment"
-                name="attachment"
+                id="attachments"
+                name="attachments"
                 type="file"
                 onChange={handleFileChange}
+                multiple
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
               />
             </div>
-            {file ? (
-              <p className="mt-2 text-xs text-slate-500">
-                Selected: <span className="font-medium">{file.name}</span> ({(file.size / 1024).toFixed(1)} KB)
-              </p>
-            ) : null}
+            
+            {/* Display selected files */}
+            {files.length > 0 && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs font-medium text-slate-600">Selected Files ({files.length}/{MAX_FILES}):</p>
+                {files.map((f, idx) => (
+                  <div key={idx} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 border border-slate-200">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-slate-700 truncate">{f.name}</p>
+                      <p className="text-xs text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(idx)}
+                      className="ml-2 text-xs text-rose-600 hover:text-rose-700 font-medium"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {error ? (

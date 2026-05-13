@@ -16,6 +16,8 @@ const attachmentSchema = new mongoose.Schema(
     storedName: { type: String, required: true },
     relativePath: { type: String, required: true },
     mimeType: { type: String, required: true },
+    size: { type: Number, default: 0 },
+    url: { type: String, default: null },
   },
   { _id: false }
 );
@@ -51,8 +53,14 @@ const ideaSchema = new mongoose.Schema(
     },
     attachment: {
       type: attachmentSchema,
-      required: [true, 'Attachment is required'],
+      default: null,
     },
+    attachments: [
+      {
+        type: attachmentSchema,
+        default: [],
+      },
+    ],
     feedback: {
       type: String,
       trim: true,

@@ -64,10 +64,10 @@ export default function AdminEvaluationPage() {
       setSubmitting(true);
       setError(null);
 
-      const payload = { status };
-      if (feedback && feedback.trim()) {
-        payload.feedback = feedback.trim();
-      }
+      const payload = {
+        status,
+        feedback: feedback.trim(),
+      };
 
       const updated = await evaluateIdeaRequest(ideaId, payload);
       setIdea(updated);

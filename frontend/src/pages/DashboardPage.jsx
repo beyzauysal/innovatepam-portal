@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { listIdeasRequest } from '../api/ideaApi';
 import { getDashboardSummary } from '../api/dashboardApi';
@@ -9,23 +9,28 @@ import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 export default function DashboardPage() {
   const { role } = useAuth();
   const [summary, setSummary] = useState(null);
+  const [ideas, setIdeas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchSummary = async () => {
+    const fetchDashboardData = async () => {
       try {
         setLoading(true);
         setError(null);
-        const data = await getDashboardSummary();
-        setSummary(data);
+        const [summaryData, ideasData] = await Promise.all([
+          getDashboardSummary(),
+          listIdeasRequest(),
+        ]);
+        setSummary(summaryData);
+        setIdeas(Array.isArray(ideasData) ? ideasData : []);
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to load dashboard.');
       } finally {
         setLoading(false);
       }
     };
-    fetchSummary();
+    fetchDashboardData();
   }, []);
 
   if (role !== 'admin') {
@@ -124,6 +129,61 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">Ideas for Review</h2>
+          <span className="text-xs text-slate-500">
+            {ideas.length} idea{ideas.length !== 1 ? 's' : ''}
+          </span>
+        </div>
+
+        {ideas.length === 0 ? (
+          <p className="text-sm text-slate-500">No ideas available for evaluation.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Title</th>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Submitter</th>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Category</th>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Status</th>
+                  <th className="px-4 py-2 text-left font-medium text-slate-600">Created</th>
+                  <th className="px-4 py-2 text-right font-medium text-slate-600">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {ideas.map((idea) => (
+                  <tr key={idea.id}>
+                    <td className="px-4 py-3 text-slate-900">{idea.title}</td>
+                    <td className="px-4 py-3 text-slate-600">{idea.creator}</td>
+                    <td className="px-4 py-3 text-slate-600">{idea.category}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_COLORS[idea.status]}`}
+                      >
+                        {STATUS_LABELS[idea.status] || idea.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {new Date(idea.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        to={`/admin/evaluate/${idea.id}`}
+                        className="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+                      >
+                        Evaluate
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

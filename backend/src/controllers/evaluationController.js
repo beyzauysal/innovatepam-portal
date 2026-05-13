@@ -4,13 +4,15 @@ const asyncHandler = require('../utils/asyncHandler');
 // PATCH /api/ideas/:ideaId/evaluation  – admin only
 const evaluateIdea = asyncHandler(async (req, res) => {
   const { status, feedback } = req.body;
+  const normalizedStatus =
+    typeof status === 'string' ? status.trim() : status;
 
-  if (!status) {
+  if (!normalizedStatus) {
     const error = new Error('status is required');
     error.statusCode = 400;
     throw error;
   }
-  if (!STATUSES.includes(status)) {
+  if (!STATUSES.includes(normalizedStatus)) {
     const error = new Error(`status must be one of: ${STATUSES.join(', ')}`);
     error.statusCode = 400;
     throw error;
@@ -24,8 +26,12 @@ const evaluateIdea = asyncHandler(async (req, res) => {
     throw error;
   }
 
-  idea.status = status;
-  idea.feedback = feedback !== undefined ? feedback : idea.feedback;
+  idea.status = normalizedStatus;
+  if (feedback !== undefined) {
+    const normalizedFeedback =
+      typeof feedback === 'string' ? feedback.trim() : feedback;
+    idea.feedback = normalizedFeedback === '' ? null : normalizedFeedback;
+  }
   idea.reviewedById = req.user._id;
   idea.reviewedAt = new Date();
 

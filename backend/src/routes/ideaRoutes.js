@@ -3,7 +3,7 @@ const express = require('express');
 const { submitIdea, listIdeas, getIdea } = require('../controllers/ideaController');
 const authMiddleware = require('../middleware/authMiddleware');
 const { requireSubmitter } = require('../middleware/roleMiddleware');
-const { uploadSingle } = require('../middleware/uploadMiddleware');
+const { uploadCombined } = require('../middleware/uploadMiddleware');
 const evaluationRoutes = require('./evaluationRoutes');
 
 const router = express.Router();
@@ -11,8 +11,8 @@ const router = express.Router();
 // All idea routes require authentication
 router.use(authMiddleware);
 
-// POST /api/ideas  – submitter only
-router.post('/', requireSubmitter, uploadSingle, submitIdea);
+// POST /api/ideas  – submitter only (supports Phase 2 single + Phase 3 multiple files)
+router.post('/', requireSubmitter, uploadCombined, submitIdea);
 
 const { validateIdeaListFilters } = require('../middleware/validateRequest');
 // GET /api/ideas  – authenticated (role-scoped in controller)

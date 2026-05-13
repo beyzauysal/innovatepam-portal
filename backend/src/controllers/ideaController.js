@@ -1,7 +1,7 @@
 const { Idea, CATEGORIES } = require('../models/Idea');
 const asyncHandler = require('../utils/asyncHandler');
 
-// POST /api/ideas  – submitter only
+// POST /api/ideas  – submitter only (supports Phase 2 single + Phase 3 multiple files)
 const submitIdea = asyncHandler(async (req, res) => {
   const { title, description, category } = req.body;
 
@@ -23,24 +23,47 @@ const submitIdea = asyncHandler(async (req, res) => {
     error.statusCode = 400;
     throw error;
   }
-  if (!req.file) {
-    const error = new Error('attachment file is required');
+
+  // Support both Phase 2 (single file) and Phase 3 (multiple files)
+  const hasFile = req.file !== undefined;
+  const hasFiles = req.files && req.files.length > 0;
+  
+  if (!hasFile && !hasFiles) {
+    const error = new Error('At least one attachment file is required');
     error.statusCode = 400;
     throw error;
   }
 
-  const attachment = {
-    originalName: req.file.originalname,
-    storedName: req.file.filename,
-    relativePath: req.file.filename,
-    mimeType: req.file.mimetype,
-  };
+  // Phase 2 backward compatibility: single file in attachment field
+  let attachment = null;
+  if (hasFile) {
+    attachment = {
+      originalName: req.file.originalname,
+      storedName: req.file.filename,
+      relativePath: req.file.filename,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+    };
+  }
+
+  // Phase 3: multiple files in attachments array
+  let attachments = [];
+  if (hasFiles) {
+    attachments = req.files.map((f) => ({
+      originalName: f.originalname,
+      storedName: f.filename,
+      relativePath: f.filename,
+      mimeType: f.mimetype,
+      size: f.size,
+    }));
+  }
 
   const idea = await Idea.create({
     title: String(title).trim(),
     description: String(description).trim(),
     category,
-    attachment,
+    attachment: hasFile ? attachment : null,
+    attachments: hasFiles ? attachments : [],
     creatorId: req.user._id,
     creatorNameSnapshot: req.user.name,
   });
@@ -103,6 +126,34 @@ const getIdea = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  // Helper to compute attachment URL
+  const getAttachmentUrl = (relativePath) => {
+    const safeRelativePath = String(relativePath || '').replace(/\\/g, '/');
+    return safeRelativePath
+      ? `${req.protocol}://${req.get('host')}/uploads/${encodeURIComponent(safeRelativePath)}`
+      : null;
+  };
+
+  // Phase 2: backward compatibility for single attachment
+  const attachmentResponse = idea.attachment
+    ? {
+        originalName: idea.attachment.originalName,
+        relativePath: idea.attachment.relativePath,
+        mimeType: idea.attachment.mimeType,
+        size: idea.attachment.size || 0,
+        url: getAttachmentUrl(idea.attachment.relativePath),
+      }
+    : null;
+
+  // Phase 3: multiple attachments
+  const attachmentsResponse = (idea.attachments || []).map((att) => ({
+    originalName: att.originalName,
+    relativePath: att.relativePath,
+    mimeType: att.mimeType,
+    size: att.size || 0,
+    url: getAttachmentUrl(att.relativePath),
+  }));
+
   res.status(200).json({
     id: idea._id,
     title: idea.title,
@@ -111,11 +162,8 @@ const getIdea = asyncHandler(async (req, res) => {
     creator: idea.creatorNameSnapshot,
     createdAt: idea.createdAt,
     description: idea.description,
-    attachment: {
-      originalName: idea.attachment.originalName,
-      relativePath: idea.attachment.relativePath,
-      mimeType: idea.attachment.mimeType,
-    },
+    attachment: attachmentResponse,
+    attachments: attachmentsResponse,
     feedback: idea.feedback ?? null,
   });
 });
