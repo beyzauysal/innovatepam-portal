@@ -95,6 +95,14 @@ function App() {
               </SubmitterOnlyRoute>
             }
           />
+          <Route
+            path="/ideas/:ideaId/edit"
+            element={
+              <SubmitterOnlyRoute>
+                <CreateIdeaPage />
+              </SubmitterOnlyRoute>
+            }
+          />
           <Route path="/ideas/:ideaId" element={<IdeaDetailPage />} />
         </Route>
 

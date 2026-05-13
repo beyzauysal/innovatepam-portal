@@ -88,7 +88,7 @@ function IdeaListPage() {
               to="/ideas/create"
               className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
             >
-              Submit your first idea
+              Create your first idea or draft
             </Link>
           ) : null}
         </div>
@@ -114,7 +114,7 @@ function IdeaListPage() {
         {ideas.map((idea) => (
           <Link
             key={idea.id}
-            to={`/ideas/${idea.id}`}
+            to={role === 'submitter' && idea.status === 'draft' ? `/ideas/${idea.id}/edit` : `/ideas/${idea.id}`}
             className="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
           >
             <div className="min-w-0 flex-1">

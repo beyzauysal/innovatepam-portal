@@ -1,11 +1,44 @@
 const { Idea, CATEGORIES } = require('../models/Idea');
 const asyncHandler = require('../utils/asyncHandler');
 
-// POST /api/ideas  – submitter only (supports Phase 2 single + Phase 3 multiple files)
-const submitIdea = asyncHandler(async (req, res) => {
-  const { title, description, category } = req.body;
+const normalizeAttachmentFromFile = (file) => ({
+  originalName: file.originalname,
+  storedName: file.filename,
+  relativePath: file.filename,
+  mimeType: file.mimetype,
+  size: file.size,
+});
 
-  // Field validation
+const buildAttachmentsFromRequest = (req) => {
+  const hasFile = req.file !== undefined;
+  const hasFiles = req.files && req.files.length > 0;
+
+  if (hasFiles) {
+    const attachments = req.files.map((f) => normalizeAttachmentFromFile(f));
+    return {
+      attachment: attachments[0] || null,
+      attachments,
+      hasAny: attachments.length > 0,
+    };
+  }
+
+  if (hasFile) {
+    const attachment = normalizeAttachmentFromFile(req.file);
+    return {
+      attachment,
+      attachments: [attachment],
+      hasAny: true,
+    };
+  }
+
+  return {
+    attachment: null,
+    attachments: [],
+    hasAny: false,
+  };
+};
+
+const ensureRequiredForSubmission = ({ title, description, category, hasAttachment }) => {
   if (!title || String(title).trim() === '') {
     const error = new Error('title is required');
     error.statusCode = 400;
@@ -17,53 +50,39 @@ const submitIdea = asyncHandler(async (req, res) => {
     throw error;
   }
   if (!category || !CATEGORIES.includes(category)) {
-    const error = new Error(
-      `category must be one of: ${CATEGORIES.join(', ')}`
-    );
+    const error = new Error(`category must be one of: ${CATEGORIES.join(', ')}`);
     error.statusCode = 400;
     throw error;
   }
-
-  // Support both Phase 2 (single file) and Phase 3 (multiple files)
-  const hasFile = req.file !== undefined;
-  const hasFiles = req.files && req.files.length > 0;
-  
-  if (!hasFile && !hasFiles) {
-    const error = new Error('At least one attachment file is required');
+  if (!hasAttachment) {
+    const error = new Error('At least one attachment file is required for submission');
     error.statusCode = 400;
     throw error;
   }
+};
 
-  // Phase 2 backward compatibility: single file in attachment field
-  let attachment = null;
-  if (hasFile) {
-    attachment = {
-      originalName: req.file.originalname,
-      storedName: req.file.filename,
-      relativePath: req.file.filename,
-      mimeType: req.file.mimetype,
-      size: req.file.size,
-    };
-  }
+// POST /api/ideas  – submitter only (supports draft and final submission)
+const submitIdea = asyncHandler(async (req, res) => {
+  const { title, description, category, saveAsDraft } = req.body;
+  const attachmentsPayload = buildAttachmentsFromRequest(req);
+  const shouldSaveAsDraft = String(saveAsDraft) === 'true';
 
-  // Phase 3: multiple files in attachments array
-  let attachments = [];
-  if (hasFiles) {
-    attachments = req.files.map((f) => ({
-      originalName: f.originalname,
-      storedName: f.filename,
-      relativePath: f.filename,
-      mimeType: f.mimetype,
-      size: f.size,
-    }));
+  if (!shouldSaveAsDraft) {
+    ensureRequiredForSubmission({
+      title,
+      description,
+      category,
+      hasAttachment: attachmentsPayload.hasAny,
+    });
   }
 
   const idea = await Idea.create({
-    title: String(title).trim(),
-    description: String(description).trim(),
-    category,
-    attachment: hasFile ? attachment : null,
-    attachments: hasFiles ? attachments : [],
+    title: String(title || '').trim(),
+    description: String(description || '').trim(),
+    category: category || CATEGORIES[0],
+    status: shouldSaveAsDraft ? 'draft' : 'submitted',
+    attachment: attachmentsPayload.attachment,
+    attachments: attachmentsPayload.attachments,
     creatorId: req.user._id,
     creatorNameSnapshot: req.user.name,
   });
@@ -71,11 +90,74 @@ const submitIdea = asyncHandler(async (req, res) => {
   res.status(201).json({ idea });
 });
 
+// PATCH /api/ideas/:ideaId/draft  – submitter only (edit draft / submit draft)
+const updateDraftIdea = asyncHandler(async (req, res) => {
+  const { title, description, category, submitDraft } = req.body;
+  const shouldSubmitDraft = String(submitDraft) === 'true';
+
+  const idea = await Idea.findById(req.params.ideaId);
+
+  if (!idea) {
+    const error = new Error('Idea not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (String(idea.creatorId) !== String(req.user._id)) {
+    const error = new Error('You do not have permission to edit this draft');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (idea.status !== 'draft') {
+    const error = new Error('Only draft ideas can be edited');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (title !== undefined) {
+    idea.title = String(title).trim();
+  }
+  if (description !== undefined) {
+    idea.description = String(description).trim();
+  }
+  if (category !== undefined) {
+    if (!CATEGORIES.includes(category)) {
+      const error = new Error(`category must be one of: ${CATEGORIES.join(', ')}`);
+      error.statusCode = 400;
+      throw error;
+    }
+    idea.category = category;
+  }
+
+  const attachmentsPayload = buildAttachmentsFromRequest(req);
+  if (attachmentsPayload.hasAny) {
+    idea.attachment = attachmentsPayload.attachment;
+    idea.attachments = attachmentsPayload.attachments;
+  }
+
+  if (shouldSubmitDraft) {
+    ensureRequiredForSubmission({
+      title: idea.title,
+      description: idea.description,
+      category: idea.category,
+      hasAttachment: Boolean(idea.attachment) || (idea.attachments || []).length > 0,
+    });
+    idea.status = 'submitted';
+  }
+
+  await idea.save();
+
+  res.status(200).json({ idea });
+});
+
 // GET /api/ideas  – admin sees all; submitter sees own
 // Supports: ?search=...&category=...&status=...
 const listIdeas = asyncHandler(async (req, res) => {
   const { search, category, status } = req.query;
-  const filter = req.user.role === 'admin' ? {} : { creatorId: req.user._id };
+  const filter = req.user.role === 'admin'
+    ? { status: { $ne: 'draft' } }
+    : { creatorId: req.user._id };
 
   // Add category filter if present
   if (category) {
@@ -168,4 +250,4 @@ const getIdea = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { submitIdea, listIdeas, getIdea };
+module.exports = { submitIdea, updateDraftIdea, listIdeas, getIdea };

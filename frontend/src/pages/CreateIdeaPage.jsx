@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { createIdeaRequest } from '../api/ideaApi';
+import { createIdeaRequest, getIdeaRequest, updateDraftIdeaRequest } from '../api/ideaApi';
 import { IDEA_CATEGORIES } from '../utils/ideaConstants';
 
 // Allowed file types for Phase 3 multi-media support
@@ -33,6 +33,8 @@ const validateFile = (file) => {
 };
 
 function CreateIdeaPage() {
+  const { ideaId } = useParams();
+  const isEditDraftMode = Boolean(ideaId);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -45,8 +47,10 @@ function CreateIdeaPage() {
     clientName: '', // For Client Solution
   });
   const [files, setFiles] = useState([]);
+  const [existingAttachments, setExistingAttachments] = useState([]);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingDraft, setIsLoadingDraft] = useState(false);
 
   // Helper text for each category
   const categoryHelp = {
@@ -59,6 +63,43 @@ function CreateIdeaPage() {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  useEffect(() => {
+    const loadDraft = async () => {
+      if (!isEditDraftMode) return;
+
+      try {
+        setIsLoadingDraft(true);
+        setError('');
+        const idea = await getIdeaRequest(ideaId);
+
+        if (idea.status !== 'draft') {
+          setError('Only draft ideas can be edited.');
+          return;
+        }
+
+        setForm((prev) => ({
+          ...prev,
+          title: idea.title || '',
+          description: idea.description || '',
+          category: idea.category || IDEA_CATEGORIES[0],
+        }));
+
+        const loadedAttachments = idea.attachments?.length > 0
+          ? idea.attachments
+          : idea.attachment
+            ? [idea.attachment]
+            : [];
+        setExistingAttachments(loadedAttachments);
+      } catch (requestError) {
+        setError(requestError?.response?.data?.message || 'Unable to load draft.');
+      } finally {
+        setIsLoadingDraft(false);
+      }
+    };
+
+    loadDraft();
+  }, [ideaId, isEditDraftMode]);
 
   const handleFileChange = (event) => {
     const selectedFiles = Array.from(event.target.files || []);
@@ -117,39 +158,62 @@ function CreateIdeaPage() {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event, mode = 'submit') => {
     event.preventDefault();
     setError('');
 
-    // Validate required fields
-    if (!form.title.trim() || !form.description.trim() || !form.category || files.length === 0) {
-      setError('All fields including at least one file are required.');
-      return;
+    const isDraftSave = mode === 'draft';
+
+    // Validate required fields only for final submission
+    if (!isDraftSave) {
+      if (!form.title.trim() || !form.description.trim() || !form.category) {
+        setError('Title, description, and category are required for submission.');
+        return;
+      }
+
+      const hasExistingAttachments = existingAttachments.length > 0;
+      if (files.length === 0 && !hasExistingAttachments) {
+        setError('At least one attachment is required for submission.');
+        return;
+      }
     }
 
     // Validate conditional fields
-    if (form.category === 'Technical Innovation' && !form.techStack.trim()) {
+    if (!isDraftSave && form.category === 'Technical Innovation' && !form.techStack.trim()) {
       setError('Please specify the technology stack used.');
       return;
     }
-    if (form.category === 'Process Improvement' && !form.processDesc.trim()) {
+    if (!isDraftSave && form.category === 'Process Improvement' && !form.processDesc.trim()) {
       setError('Please describe the current process.');
       return;
     }
-    if (form.category === 'Client Solution' && !form.clientName.trim()) {
+    if (!isDraftSave && form.category === 'Client Solution' && !form.clientName.trim()) {
       setError('Please enter the client name.');
       return;
     }
 
     try {
       setIsSubmitting(true);
-      // Send with multiple files (Phase 3)
-      await createIdeaRequest({
+
+      const payload = {
         title: form.title.trim(),
         description: form.description.trim(),
         category: form.category,
-        attachments: files, // Phase 3: multiple files
-      });
+        attachments: files,
+      };
+
+      if (isEditDraftMode) {
+        await updateDraftIdeaRequest(ideaId, {
+          ...payload,
+          submitDraft: !isDraftSave,
+        });
+      } else {
+        await createIdeaRequest({
+          ...payload,
+          saveAsDraft: isDraftSave,
+        });
+      }
+
       navigate('/ideas', { replace: true });
     } catch (requestError) {
       setError(
@@ -160,16 +224,31 @@ function CreateIdeaPage() {
     }
   };
 
+  if (isLoadingDraft) {
+    return (
+      <section className="mx-auto max-w-2xl">
+        <div className="space-y-3">
+          <div className="h-10 animate-pulse rounded bg-slate-200" />
+          <div className="h-40 animate-pulse rounded bg-slate-200" />
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mx-auto max-w-2xl">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">Submit an Idea</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">
+          {isEditDraftMode ? 'Edit Draft' : 'Submit an Idea'}
+        </h1>
         <Link to="/ideas" className="text-sm text-slate-500 hover:text-slate-900">
           ← Back to Ideas
         </Link>
       </div>
       <p className="mb-6 text-sm text-slate-500">
-        Share your innovation idea with a title, description, category, and supporting attachment.
+        {isEditDraftMode
+          ? 'Update your draft and submit when ready.'
+          : 'Share your innovation idea with a title, description, category, and supporting attachment.'}
       </p>
       {/* Category-specific helper text */}
       {categoryHelp[form.category] && (
@@ -318,6 +397,14 @@ function CreateIdeaPage() {
                 ))}
               </div>
             )}
+
+            {isEditDraftMode && existingAttachments.length > 0 && files.length === 0 && (
+              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                <p className="text-xs font-medium text-slate-700">
+                  Existing attachments ({existingAttachments.length}) will be kept unless you upload new files.
+                </p>
+              </div>
+            )}
           </div>
 
           {error ? (
@@ -328,11 +415,19 @@ function CreateIdeaPage() {
 
           <div className="flex gap-3 pt-1">
             <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={(event) => handleSubmit(event, 'draft')}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? 'Saving...' : 'Save as Draft'}
+            </button>
+            <button
               type="submit"
               disabled={isSubmitting}
               className="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Idea'}
+              {isSubmitting ? 'Submitting...' : isEditDraftMode ? 'Submit Draft' : 'Submit Idea'}
             </button>
             <Link
               to="/ideas"

@@ -8,7 +8,7 @@ const CATEGORIES = [
   'Other',
 ];
 
-const STATUSES = ['submitted', 'under review', 'accepted', 'rejected'];
+const STATUSES = ['draft', 'submitted', 'under review', 'accepted', 'rejected'];
 
 const attachmentSchema = new mongoose.Schema(
   {

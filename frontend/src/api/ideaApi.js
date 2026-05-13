@@ -5,6 +5,9 @@ export const createIdeaRequest = async (payload) => {
   formData.append('title', payload.title);
   formData.append('description', payload.description);
   formData.append('category', payload.category);
+  if (payload.saveAsDraft) {
+    formData.append('saveAsDraft', 'true');
+  }
 
   // Support both Phase 2 (single attachment) and Phase 3 (multiple attachments)
   if (payload.attachment) {
@@ -20,6 +23,29 @@ export const createIdeaRequest = async (payload) => {
   const { data } = await client.post('/ideas', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
+  return data;
+};
+
+export const updateDraftIdeaRequest = async (ideaId, payload) => {
+  const formData = new FormData();
+
+  if (payload.title !== undefined) formData.append('title', payload.title);
+  if (payload.description !== undefined) formData.append('description', payload.description);
+  if (payload.category !== undefined) formData.append('category', payload.category);
+  if (payload.submitDraft) formData.append('submitDraft', 'true');
+
+  if (payload.attachment) {
+    formData.append('attachment', payload.attachment);
+  } else if (payload.attachments && payload.attachments.length > 0) {
+    payload.attachments.forEach((file) => {
+      formData.append('attachments', file);
+    });
+  }
+
+  const { data } = await client.patch(`/ideas/${ideaId}/draft`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
   return data;
 };
 
