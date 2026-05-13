@@ -8,10 +8,14 @@ import {
   EVAL_STATUSES,
   STATUS_LABELS,
   STATUS_COLORS,
+  SCORE_DIMENSIONS,
   REVIEW_STAGES,
   STAGE_LABELS,
   STAGE_COLORS,
+  createEmptyScores,
+  calculateScoreSummary,
   getNextStage,
+  getScoreBand,
 } from '../utils/evaluationValidation';
 
 export default function AdminEvaluationPage() {
@@ -27,6 +31,7 @@ export default function AdminEvaluationPage() {
   // Form state
   const [status, setStatus] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [scoreValues, setScoreValues] = useState(createEmptyScores());
   const [formErrors, setFormErrors] = useState({});
   const [stageComment, setStageComment] = useState('');
   const [movingStage, setMovingStage] = useState(false);
@@ -42,6 +47,28 @@ export default function AdminEvaluationPage() {
         // Pre-populate form with current values
         setStatus(data.status || 'submitted');
         setFeedback(data.feedback || '');
+
+        const existingScore = Array.isArray(data.scores)
+          ? data.scores.find((entry) => String(entry.scoredBy) === String(user?._id))
+          : null;
+
+        if (existingScore) {
+          setScoreValues(
+            SCORE_DIMENSIONS.reduce((accumulator, dimension) => {
+              accumulator[dimension.key] = existingScore[dimension.key] || 3;
+              return accumulator;
+            }, {})
+          );
+        } else if (Array.isArray(data.scoreDistribution) && data.scoreDistribution.length === SCORE_DIMENSIONS.length) {
+          setScoreValues(
+            SCORE_DIMENSIONS.reduce((accumulator, dimension, index) => {
+              accumulator[dimension.key] = data.scoreDistribution[index] || 3;
+              return accumulator;
+            }, {})
+          );
+        } else {
+          setScoreValues(createEmptyScores());
+        }
       } catch (err) {
         if (err.response?.status === 403) {
           setError('You do not have permission to evaluate this idea.');
@@ -58,13 +85,28 @@ export default function AdminEvaluationPage() {
     if (ideaId) {
       fetchIdea();
     }
-  }, [ideaId]);
+  }, [ideaId, user?._id]);
+
+  const handleScoreChange = (dimensionKey, value) => {
+    setScoreValues((current) => ({
+      ...current,
+      [dimensionKey]: value,
+    }));
+    setFormErrors((current) => ({
+      ...current,
+      [dimensionKey]: '',
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     // Validate form
-    const validation = validateEvaluation(status, feedback);
+    const validation = validateEvaluation(
+      status,
+      feedback,
+      ['submitted', 'under review'].includes(idea.status) ? scoreValues : undefined
+    );
     if (!validation.isValid) {
       setFormErrors(validation.errors);
       return;
@@ -78,6 +120,12 @@ export default function AdminEvaluationPage() {
       const payload = {
         status,
         feedback: feedback.trim(),
+        scores: canScoreIdea
+          ? SCORE_DIMENSIONS.reduce((accumulator, dimension) => {
+              accumulator[dimension.key] = Number(scoreValues[dimension.key]);
+              return accumulator;
+            }, {})
+          : undefined,
       };
 
       const updated = await evaluateIdeaRequest(ideaId, payload);
@@ -171,6 +219,15 @@ export default function AdminEvaluationPage() {
     );
   }
 
+  // Allow scoring for non-draft ideas that are submitted/under review OR already have scores (re-scoring)
+  const canScoreIdea = idea.status !== 'draft' && (
+    ['submitted', 'under review'].includes(idea.status) ||
+    (Array.isArray(idea.scores) && idea.scores.length > 0)
+  );
+  const hasStoredScore = idea.averageScore !== null && idea.averageScore !== undefined;
+  const scoreSummary = calculateScoreSummary(scoreValues);
+  const scoreBand = getScoreBand(scoreSummary.percentageScore);
+
   return (
     <section>
       <div className="mb-6 flex items-center justify-between">
@@ -201,8 +258,15 @@ export default function AdminEvaluationPage() {
               </span>
             </div>
             <p className="mb-4 text-sm text-slate-500">
-              {idea.creator} &middot; {idea.category} &middot;{' '}
-              {new Date(idea.createdAt).toLocaleDateString()}
+              {idea.isBlindReview ? (
+                <span className="font-semibold text-slate-700">Anonymous Submitter</span>
+              ) : null}
+              {idea.category && (
+                <>
+                  {' '} &middot; {idea.category}
+                </>
+              )}
+              {' '} &middot; {new Date(idea.createdAt).toLocaleDateString()}
             </p>
 
             <div className="mb-4">
@@ -304,6 +368,89 @@ export default function AdminEvaluationPage() {
             )}
 
             <div className="border-t border-slate-200 pt-4" />
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900">Advanced Scoring</h4>
+                  <p className="text-xs text-slate-500">
+                    Score each dimension from 1 to 5 to rank ideas consistently.
+                  </p>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${scoreBand.badgeClass}`}>
+                  {scoreBand.label}
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="mb-3 flex items-center justify-between text-sm text-slate-700">
+                  <span>Total {scoreSummary.totalScore}/{scoreSummary.maxPossibleScore}</span>
+                  <span>{scoreSummary.averageScore.toFixed(1)}/5 avg</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className={`h-full rounded-full transition-all ${scoreBand.progressClass}`}
+                    style={{ width: `${scoreSummary.percentageScore}%` }}
+                  />
+                </div>
+                <div className="mt-3 flex items-start justify-between gap-3 text-xs">
+                  <span className="font-medium text-slate-700">{scoreSummary.percentageScore}%</span>
+                  <span className="text-right text-slate-500">{scoreBand.recommendation}</span>
+                </div>
+              </div>
+
+              {!canScoreIdea && idea.status !== 'draft' ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+                  Scoring is available for submitted or under review ideas, or to update existing scores.
+                </div>
+              ) : null}
+
+              {canScoreIdea || hasStoredScore ? (
+                <div className="space-y-3">
+                  {SCORE_DIMENSIONS.map((dimension) => (
+                    <div key={dimension.key} className="rounded-xl border border-slate-200 p-3">
+                      <div className="mb-2">
+                        <div className="text-sm font-medium text-slate-800">{dimension.label}</div>
+                        <div className="text-xs text-slate-500">{dimension.description}</div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {[1, 2, 3, 4, 5].map((value) => {
+                          const selected = Number(scoreValues[dimension.key]) === value;
+                          const toneClass = value >= 4
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : value === 3
+                              ? 'border-amber-200 bg-amber-50 text-amber-700'
+                              : 'border-rose-200 bg-rose-50 text-rose-700';
+
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              disabled={!canScoreIdea}
+                              onClick={() => handleScoreChange(dimension.key, value)}
+                              className={`min-w-10 rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                                selected
+                                  ? toneClass
+                                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                              } disabled:cursor-not-allowed disabled:opacity-60`}
+                            >
+                              {value}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {formErrors[dimension.key] ? (
+                        <p className="mt-2 text-xs text-rose-600">{formErrors[dimension.key]}</p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-sm text-slate-500">
+                  No scores have been recorded for this idea yet.
+                </div>
+              )}
+            </div>
 
             {/* Status Dropdown */}
             <div>

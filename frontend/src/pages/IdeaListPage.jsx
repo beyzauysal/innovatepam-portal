@@ -120,7 +120,12 @@ function IdeaListPage() {
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-semibold text-slate-900">{idea.title}</h2>
               <p className="mt-1 text-xs text-slate-500">
-                {idea.creator} &middot; {idea.category} &middot;{' '}
+                {idea.isBlindReview && role !== 'submitter' ? (
+                  <span className="font-semibold text-slate-700">Anonymous Submitter</span>
+                ) : (
+                  <span>{idea.creator}</span>
+                )}
+                {' '} &middot; {idea.category} &middot;{' '}
                 {new Date(idea.createdAt).toLocaleDateString()}
               </p>
             </div>

@@ -134,6 +134,44 @@ const ideaSchema = new mongoose.Schema(
         default: [],
       },
     ],
+
+    // Advanced scoring (Phase 7)
+    scores: [
+      {
+        // Multi-evaluator ready: one object per evaluator
+        scoredBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+          required: true,
+        },
+        scoredByName: {
+          type: String,
+          required: true,
+        },
+        innovation: { type: Number, min: 1, max: 5, required: true },
+        feasibility: { type: Number, min: 1, max: 5, required: true },
+        businessImpact: { type: Number, min: 1, max: 5, required: true },
+        technicalValue: { type: Number, min: 1, max: 5, required: true },
+        scalability: { type: Number, min: 1, max: 5, required: true },
+        userValue: { type: Number, min: 1, max: 5, required: true },
+        totalScore: { type: Number, required: true },
+        averageScore: { type: Number, required: true },
+        maxPossibleScore: { type: Number, required: true },
+        percentageScore: { type: Number, required: true },
+        scoredAt: { type: Date, default: Date.now },
+      },
+    ],
+    // Aggregated scoring fields for ranking and dashboard
+    totalScore: { type: Number, default: null },
+    averageScore: { type: Number, default: null },
+    maxPossibleScore: { type: Number, default: 30 },
+    percentageScore: { type: Number, default: null },
+    ranking: { type: Number, default: null },
+    // For dashboard analytics
+    scoreDistribution: {
+      type: [Number],
+      default: [],
+    },
   },
   { timestamps: true }
 );

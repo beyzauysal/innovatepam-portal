@@ -41,6 +41,97 @@ export const STATUS_COLORS = {
   rejected: 'bg-red-100 text-red-800',
 };
 
+export const SCORE_DIMENSIONS = [
+  {
+    key: 'innovation',
+    label: 'Innovation',
+    description: 'How original and novel the idea is.',
+  },
+  {
+    key: 'feasibility',
+    label: 'Feasibility',
+    description: 'How realistic the implementation appears.',
+  },
+  {
+    key: 'businessImpact',
+    label: 'Business Impact',
+    description: 'How strongly it could improve business outcomes.',
+  },
+  {
+    key: 'technicalValue',
+    label: 'Technical Value',
+    description: 'How much technical improvement or leverage it creates.',
+  },
+  {
+    key: 'scalability',
+    label: 'Scalability',
+    description: 'How well the idea can scale across teams or clients.',
+  },
+  {
+    key: 'userValue',
+    label: 'User Value',
+    description: 'How much value it delivers to the end user.',
+  },
+];
+
+export const createEmptyScores = () =>
+  SCORE_DIMENSIONS.reduce((accumulator, dimension) => {
+    accumulator[dimension.key] = 3;
+    return accumulator;
+  }, {});
+
+export const calculateScoreSummary = (scores = {}) => {
+  const values = SCORE_DIMENSIONS.map(({ key }) => Number(scores[key]) || 0);
+  const totalScore = values.reduce((sum, value) => sum + value, 0);
+  const maxPossibleScore = SCORE_DIMENSIONS.length * 5;
+  const ratedCount = values.filter((value) => value > 0).length;
+  const averageScore = ratedCount > 0 ? totalScore / SCORE_DIMENSIONS.length : 0;
+  const percentageScore = maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
+
+  return {
+    totalScore,
+    averageScore,
+    maxPossibleScore,
+    percentageScore,
+  };
+};
+
+export const getScoreBand = (percentageScore = 0) => {
+  if (percentageScore >= 85) {
+    return {
+      label: 'Excellent',
+      recommendation: 'Strong candidate for implementation',
+      badgeClass: 'bg-emerald-100 text-emerald-800',
+      progressClass: 'bg-emerald-500',
+    };
+  }
+
+  if (percentageScore >= 70) {
+    return {
+      label: 'Good',
+      recommendation: 'Needs further review',
+      badgeClass: 'bg-lime-100 text-lime-800',
+      progressClass: 'bg-lime-500',
+    };
+  }
+
+  if (percentageScore >= 50) {
+    return {
+      label: 'Average',
+      recommendation: 'Needs further review',
+      badgeClass: 'bg-amber-100 text-amber-800',
+      progressClass: 'bg-amber-500',
+    };
+  }
+
+  return {
+    label: 'Weak',
+    recommendation: 'Low priority',
+    badgeClass: 'bg-rose-100 text-rose-800',
+    progressClass: 'bg-rose-500',
+  };
+};
+
 /**
  * Get the next review stage
  * @param {string} currentStage - Current review stage
@@ -60,7 +151,7 @@ export const getNextStage = (currentStage) => {
  * @param {string} feedback - Feedback text (optional)
  * @returns {object} { isValid: boolean, errors: object }
  */
-export const validateEvaluation = (status, feedback) => {
+export const validateEvaluation = (status, feedback, scores) => {
   const errors = {};
 
   if (!status || !status.trim()) {
@@ -71,6 +162,16 @@ export const validateEvaluation = (status, feedback) => {
 
   if (feedback && feedback.length > 1000) {
     errors.feedback = 'Feedback must be 1000 characters or fewer';
+  }
+
+  if (scores) {
+    SCORE_DIMENSIONS.forEach(({ key, label }) => {
+      const value = Number(scores[key]);
+
+      if (!Number.isInteger(value) || value < 1 || value > 5) {
+        errors[key] = `${label} score must be between 1 and 5`;
+      }
+    });
   }
 
   return {
@@ -86,6 +187,10 @@ export default {
   STAGE_COLORS,
   STATUS_LABELS,
   STATUS_COLORS,
+  SCORE_DIMENSIONS,
+  createEmptyScores,
+  calculateScoreSummary,
+  getScoreBand,
   getNextStage,
   validateEvaluation,
 };
