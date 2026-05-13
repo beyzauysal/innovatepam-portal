@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { listIdeasRequest } from '../api/ideaApi';
 import { getDashboardSummary } from '../api/dashboardApi';
+import ErrorBanner from '../components/ErrorBanner';
 import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 
 export default function DashboardPage() {
@@ -57,9 +58,7 @@ export default function DashboardPage() {
       </div>
 
       {error && (
-        <p className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </p>
+        <ErrorBanner message={error} />
       )}
 
       {!summary || summary.total === 0 ? (

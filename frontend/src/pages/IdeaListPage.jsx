@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { listIdeasRequest } from '../api/ideaApi';
 import IdeaFilters from '../components/IdeaFilters';
+import ErrorBanner from '../components/ErrorBanner';
 import { useAuth } from '../context/AuthContext';
 import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 
@@ -61,15 +62,7 @@ function IdeaListPage() {
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-2xl font-semibold">Ideas</h1>
         </div>
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center">
-          <p className="text-sm text-rose-700">{error}</p>
-          <button
-            className="mt-4 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            onClick={handleResetFilters}
-          >
-            Reset Filters
-          </button>
-        </div>
+        <ErrorBanner message={error} onDismiss={handleResetFilters} />
       </section>
     );
   }
