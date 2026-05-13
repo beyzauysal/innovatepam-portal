@@ -1,3 +1,15 @@
+const { CATEGORIES, STATUSES } = require('../models/Idea');
+// Validate idea list filters (category/status)
+function validateIdeaListFilters(req, res, next) {
+  const { category, status } = req.query;
+  if (category && !CATEGORIES.includes(category)) {
+    return res.status(400).json({ message: `Invalid category filter` });
+  }
+  if (status && !STATUSES.includes(status)) {
+    return res.status(400).json({ message: `Invalid status filter` });
+  }
+  next();
+}
 const REGISTER_REQUIRED = ['name', 'email', 'password', 'role'];
 const LOGIN_REQUIRED = ['email', 'password'];
 
@@ -23,4 +35,4 @@ const validateLogin = (req, res, next) => {
   next();
 };
 
-module.exports = { validateRegister, validateLogin };
+module.exports = { validateRegister, validateLogin, validateIdeaListFilters };

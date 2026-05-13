@@ -119,10 +119,10 @@
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Extend `GET /ideas` backend query handling for search, category, and status in backend/src/controllers/ideaController.js
-- [ ] T042 [P] [US4] Build search and filter UI controls in frontend/src/components/IdeaFilters.jsx and frontend/src/pages/IdeaListPage.jsx
-- [ ] T043 [US4] Connect filter state to API query parameters in frontend/src/pages/IdeaListPage.jsx and frontend/src/api/ideaApi.js
-- [ ] T044 [US4] Add invalid-filter and no-result handling in frontend/src/pages/IdeaListPage.jsx and backend/src/middleware/validateRequest.js
+- [X] T041 [US4] Extend `GET /ideas` backend query handling for search, category, and status in backend/src/controllers/ideaController.js
+- [X] T042 [P] [US4] Build search and filter UI controls in frontend/src/components/IdeaFilters.jsx and frontend/src/pages/IdeaListPage.jsx
+- [X] T043 [US4] Connect filter state to API query parameters in frontend/src/pages/IdeaListPage.jsx and frontend/src/api/ideaApi.js
+- [X] T044 [US4] Add invalid-filter and no-result handling in frontend/src/pages/IdeaListPage.jsx and backend/src/middleware/validateRequest.js
 
 **Checkpoint**: Bonus search/filter behavior works without breaking MVP flows.
 

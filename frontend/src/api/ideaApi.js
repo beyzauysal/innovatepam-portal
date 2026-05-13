@@ -13,8 +13,14 @@ export const createIdeaRequest = async (payload) => {
   return data;
 };
 
-export const listIdeasRequest = async () => {
-  const { data } = await client.get('/ideas');
+export const listIdeasRequest = async (filters = {}) => {
+  // Build query string from filters (search, category, status)
+  const params = new URLSearchParams();
+  if (filters.search) params.append('search', filters.search);
+  if (filters.category) params.append('category', filters.category);
+  if (filters.status) params.append('status', filters.status);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const { data } = await client.get(`/ideas${query}`);
   return data;
 };
 

@@ -49,9 +49,26 @@ const submitIdea = asyncHandler(async (req, res) => {
 });
 
 // GET /api/ideas  – admin sees all; submitter sees own
+// Supports: ?search=...&category=...&status=...
 const listIdeas = asyncHandler(async (req, res) => {
-  const filter =
-    req.user.role === 'admin' ? {} : { creatorId: req.user._id };
+  const { search, category, status } = req.query;
+  const filter = req.user.role === 'admin' ? {} : { creatorId: req.user._id };
+
+  // Add category filter if present
+  if (category) {
+    filter.category = category;
+  }
+  // Add status filter if present
+  if (status) {
+    filter.status = status;
+  }
+  // Add text search if present (case-insensitive, title/description)
+  if (search && search.trim() !== '') {
+    filter.$or = [
+      { title: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } },
+    ];
+  }
 
   const ideas = await Idea.find(filter).sort({ createdAt: -1 }).lean();
 

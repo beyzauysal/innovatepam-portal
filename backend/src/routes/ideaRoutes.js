@@ -14,8 +14,9 @@ router.use(authMiddleware);
 // POST /api/ideas  – submitter only
 router.post('/', requireSubmitter, uploadSingle, submitIdea);
 
+const { validateIdeaListFilters } = require('../middleware/validateRequest');
 // GET /api/ideas  – authenticated (role-scoped in controller)
-router.get('/', listIdeas);
+router.get('/', validateIdeaListFilters, listIdeas);
 
 // GET /api/ideas/:ideaId  – authenticated (ownership checked in controller)
 router.get('/:ideaId', getIdea);

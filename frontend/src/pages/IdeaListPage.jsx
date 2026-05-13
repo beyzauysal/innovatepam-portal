@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { listIdeasRequest } from '../api/ideaApi';
+import IdeaFilters from '../components/IdeaFilters';
 import { useAuth } from '../context/AuthContext';
 import { STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
 
@@ -10,14 +11,18 @@ function IdeaListPage() {
   const [ideas, setIdeas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState({ search: '', category: '', status: '' });
 
+  // Fetch ideas when filters change
   useEffect(() => {
     const fetchIdeas = async () => {
       try {
         setIsLoading(true);
-        const data = await listIdeasRequest();
+        setError('');
+        const data = await listIdeasRequest(filters);
         setIdeas(Array.isArray(data) ? data : []);
       } catch (requestError) {
+        setIdeas([]);
         setError(
           requestError?.response?.data?.message ||
             'Unable to load ideas. Please try again.'
@@ -26,10 +31,19 @@ function IdeaListPage() {
         setIsLoading(false);
       }
     };
-
     fetchIdeas();
-  }, []);
+  }, [filters]);
 
+  const handleFilterChange = (newFilters) => {
+    setFilters(newFilters);
+  };
+
+  const handleResetFilters = () => {
+    setFilters({ search: '', category: '', status: '' });
+  };
+
+
+  // Loading state
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -40,25 +54,43 @@ function IdeaListPage() {
     );
   }
 
+  // Error state
   if (error) {
     return (
-      <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-        {error}
-      </p>
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <h1 className="text-2xl font-semibold">Ideas</h1>
+        </div>
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center">
+          <p className="text-sm text-rose-700">{error}</p>
+          <button
+            className="mt-4 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            onClick={handleResetFilters}
+          >
+            Reset Filters
+          </button>
+        </div>
+      </section>
     );
   }
 
+  // No results state
   if (ideas.length === 0) {
     return (
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-2xl font-semibold">Ideas</h1>
         </div>
+        <IdeaFilters filters={filters} onChange={handleFilterChange} onReset={handleResetFilters} />
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
           <p className="text-sm text-slate-500">
-            {role === 'submitter' ? 'No ideas yet.' : 'No ideas to review.'}
+            {filters.search || filters.category || filters.status
+              ? 'No ideas match your filters.'
+              : role === 'submitter'
+              ? 'No ideas yet.'
+              : 'No ideas to review.'}
           </p>
-          {role === 'submitter' ? (
+          {role === 'submitter' && !(filters.search || filters.category || filters.status) ? (
             <Link
               to="/ideas/create"
               className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
@@ -84,7 +116,7 @@ function IdeaListPage() {
           </Link>
         ) : null}
       </div>
-
+      <IdeaFilters filters={filters} onChange={handleFilterChange} onReset={handleResetFilters} />
       <div className="space-y-3">
         {ideas.map((idea) => (
           <Link
