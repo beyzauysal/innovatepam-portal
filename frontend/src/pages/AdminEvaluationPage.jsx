@@ -118,6 +118,22 @@ export default function AdminEvaluationPage() {
     );
   }
 
+  if (idea.status === 'draft') {
+    return (
+      <div className="rounded-xl bg-white p-8 shadow-sm">
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Draft ideas cannot be evaluated until the submitter submits them.
+        </p>
+        <button
+          onClick={() => navigate('/admin/dashboard')}
+          className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+        >
+          ← Back to Dashboard
+        </button>
+      </div>
+    );
+  }
+
   return (
     <section>
       <div className="mb-6 flex items-center justify-between">

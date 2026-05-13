@@ -157,6 +157,19 @@
 
 ---
 
+## Phase 9: Draft Management (Phase 4 Extension)
+
+**Purpose**: Allow submitters to save, edit, and submit drafts without breaking existing submission and evaluation workflows.
+
+- [X] T054 Add `draft` status and draft-safe backend constraints in backend/src/models/Idea.js, backend/src/controllers/evaluationController.js, and backend/src/controllers/dashboardController.js
+- [X] T055 Implement backend draft creation/edit/submit flows for submitters in backend/src/controllers/ideaController.js and backend/src/routes/ideaRoutes.js
+- [X] T056 Add frontend API support for save draft and submit draft in frontend/src/api/ideaApi.js
+- [X] T057 Update create idea flow with dual actions (Save as Draft / Submit Idea) and draft edit mode in frontend/src/pages/CreateIdeaPage.jsx and frontend/src/App.jsx
+- [X] T058 Surface draft visibility and edit entry points for submitters in frontend/src/pages/IdeaListPage.jsx, frontend/src/components/IdeaFilters.jsx, and frontend/src/utils/evaluationValidation.js
+- [X] T059 Add draft-specific UX safeguards in idea detail and admin evaluation views in frontend/src/pages/IdeaDetailPage.jsx and frontend/src/pages/AdminEvaluationPage.jsx
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

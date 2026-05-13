@@ -26,6 +26,12 @@ const evaluateIdea = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  if (idea.status === 'draft') {
+    const error = new Error('Draft ideas cannot be evaluated');
+    error.statusCode = 400;
+    throw error;
+  }
+
   idea.status = normalizedStatus;
   if (feedback !== undefined) {
     const normalizedFeedback =

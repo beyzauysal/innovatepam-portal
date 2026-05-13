@@ -185,6 +185,12 @@ function IdeaDetailPage() {
       </p>
 
       <div className="mt-6 space-y-5 border-t border-slate-100 pt-5">
+        {idea.status === 'draft' ? (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            This idea is saved as a draft and has not been submitted for admin evaluation yet.
+          </div>
+        ) : null}
+
         <div>
           <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Description</h2>
           <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{idea.description}</p>
@@ -203,7 +209,7 @@ function IdeaDetailPage() {
 
         <div className="border-t border-slate-100 pt-3">
           <p className="text-xs text-slate-400">
-            Submitted {new Date(idea.createdAt).toLocaleDateString()} at{' '}
+            {idea.status === 'draft' ? 'Saved' : 'Submitted'} {new Date(idea.createdAt).toLocaleDateString()} at{' '}
             {new Date(idea.createdAt).toLocaleTimeString()}
           </p>
         </div>

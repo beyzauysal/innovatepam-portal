@@ -5,6 +5,7 @@
 export const EVAL_STATUSES = ['submitted', 'under review', 'accepted', 'rejected'];
 
 export const STATUS_LABELS = {
+  draft: 'Draft',
   submitted: 'Submitted',
   'under review': 'Under Review',
   accepted: 'Accepted',
@@ -12,6 +13,7 @@ export const STATUS_LABELS = {
 };
 
 export const STATUS_COLORS = {
+  draft: 'bg-slate-100 text-slate-700',
   submitted: 'bg-gray-100 text-gray-800',
   'under review': 'bg-yellow-100 text-yellow-800',
   accepted: 'bg-green-100 text-green-800',

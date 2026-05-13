@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const getDashboardSummary = asyncHandler(async (req, res) => {
   // Aggregate counts by status
   const statusCounts = await Idea.aggregate([
+    { $match: { status: { $ne: 'draft' } } },
     { $group: { _id: '$status', count: { $sum: 1 } } }
   ]);
   const statusMap = Object.fromEntries(statusCounts.map(s => [s._id, s.count]));
@@ -12,6 +13,7 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 
   // Aggregate counts by category
   const categoryCounts = await Idea.aggregate([
+    { $match: { status: { $ne: 'draft' } } },
     { $group: { _id: '$category', count: { $sum: 1 } } }
   ]);
   const categoryMap = Object.fromEntries(categoryCounts.map(c => [c._id, c.count]));

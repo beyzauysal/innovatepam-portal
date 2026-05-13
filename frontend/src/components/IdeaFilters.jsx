@@ -8,6 +8,7 @@ const CATEGORIES = [
   'Other',
 ];
 const STATUSES = [
+  'draft',
   'submitted',
   'under review',
   'accepted',
