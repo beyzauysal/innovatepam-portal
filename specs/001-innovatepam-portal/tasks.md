@@ -149,10 +149,10 @@
 
 **Purpose**: Finalize documentation, validation evidence, and maintainability.
 
-- [ ] T049 Create manual testing checklist for MVP user journeys in PROJECT_SUMMARY.md
-- [ ] T050 Execute MVP manual test pass and record outcomes in PROJECT_SUMMARY.md
-- [ ] T051 Execute bonus-feature manual tests (if implemented) and record results in PROJECT_SUMMARY.md
-- [ ] T052 Update setup/run documentation and scope notes in README.md
+- [X] T049 Create manual testing checklist for MVP user journeys in PROJECT_SUMMARY.md
+- [X] T050 Execute MVP manual test pass and record outcomes in PROJECT_SUMMARY.md
+- [X] T051 Execute bonus-feature manual tests (if implemented) and record results in PROJECT_SUMMARY.md
+- [X] T052 Update setup/run documentation and scope notes in README.md
 - [ ] T053 Finalize consistent user-facing error messaging components and API error mapping in frontend/src/components/ErrorBanner.jsx and backend/src/middleware/errorHandler.js
 
 ---
