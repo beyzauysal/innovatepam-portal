@@ -4,6 +4,27 @@
 
 export const EVAL_STATUSES = ['submitted', 'under review', 'accepted', 'rejected'];
 
+export const REVIEW_STAGES = [
+  'initial screening',
+  'technical review',
+  'business impact assessment',
+  'final decision',
+];
+
+export const STAGE_LABELS = {
+  'initial screening': 'Initial Screening',
+  'technical review': 'Technical Review',
+  'business impact assessment': 'Business Impact Assessment',
+  'final decision': 'Final Decision',
+};
+
+export const STAGE_COLORS = {
+  'initial screening': 'bg-blue-100 text-blue-800',
+  'technical review': 'bg-indigo-100 text-indigo-800',
+  'business impact assessment': 'bg-purple-100 text-purple-800',
+  'final decision': 'bg-amber-100 text-amber-800',
+};
+
 export const STATUS_LABELS = {
   draft: 'Draft',
   submitted: 'Submitted',
@@ -18,6 +39,19 @@ export const STATUS_COLORS = {
   'under review': 'bg-yellow-100 text-yellow-800',
   accepted: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
+};
+
+/**
+ * Get the next review stage
+ * @param {string} currentStage - Current review stage
+ * @returns {string|null} Next stage or null if at final stage
+ */
+export const getNextStage = (currentStage) => {
+  const currentIndex = REVIEW_STAGES.indexOf(currentStage);
+  if (currentIndex < 0 || currentIndex >= REVIEW_STAGES.length - 1) {
+    return null;
+  }
+  return REVIEW_STAGES[currentIndex + 1];
 };
 
 /**
@@ -47,7 +81,11 @@ export const validateEvaluation = (status, feedback) => {
 
 export default {
   EVAL_STATUSES,
+  REVIEW_STAGES,
+  STAGE_LABELS,
+  STAGE_COLORS,
   STATUS_LABELS,
   STATUS_COLORS,
+  getNextStage,
   validateEvaluation,
 };

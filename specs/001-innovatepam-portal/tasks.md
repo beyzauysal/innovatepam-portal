@@ -170,6 +170,36 @@
 
 ---
 
+## Phase 10: Multi-Stage Review (Phase 5 Extension)
+
+**Purpose**: Enable configurable multi-stage review workflow for submitted ideas with stage history tracking while preserving existing status/evaluation workflows.
+
+### Backend Implementation
+
+- [X] T060 Add currentReviewStage enum and reviewStageHistory array fields to Idea model in backend/src/models/Idea.js
+- [X] T061 Implement moveToNextStage controller for advancing submitted ideas through stages in backend/src/controllers/ideaController.js
+- [X] T062 Wire PATCH /ideas/:ideaId/review route with requireAuth guard in backend/src/routes/ideaRoutes.js
+- [X] T063 Update evaluationController to block evaluation of ideas not at final stage in backend/src/controllers/evaluationController.js
+- [X] T064 Add REVIEW_STAGES constants to backend/src/utils/ for stage definitions and transitions
+
+### Frontend Implementation
+
+- [X] T065 Add review stage constants and utilities in frontend/src/utils/evaluationValidation.js
+- [X] T066 Create moveToNextStageRequest API client method in frontend/src/api/ideaApi.js
+- [X] T067 Add stage history display component for idea detail page in frontend/src/pages/IdeaDetailPage.jsx
+- [X] T068 Update admin evaluation page with current stage display and "Move to Next Stage" button in frontend/src/pages/AdminEvaluationPage.jsx
+- [X] T069 Add stage-specific comment input and form handling for stage transitions in frontend/src/pages/AdminEvaluationPage.jsx
+
+### Integration & Validation
+
+- [X] T070 Verify backend starts without errors and health endpoint responds with ok status
+- [X] T071 Execute end-to-end stage workflow test: create idea, move through all stages with comments, verify history
+- [X] T072 Verify Phase 1-4 workflows remain unchanged: auth, role access, multi-file ideas, drafts, existing admin evaluation
+- [X] T073 Build frontend and verify no errors, test UI for stage display and transitions
+- [X] T074 Mark Phase 5 completion in tasks.md and verify clean git status
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

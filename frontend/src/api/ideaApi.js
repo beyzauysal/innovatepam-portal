@@ -64,3 +64,10 @@ export const getIdeaRequest = async (ideaId) => {
   const { data } = await client.get(`/ideas/${ideaId}`);
   return data;
 };
+
+export const moveToNextStageRequest = async (ideaId, comment) => {
+  const { data } = await client.patch(`/ideas/${ideaId}/review`, {
+    comment: comment || null,
+  });
+  return data;
+};

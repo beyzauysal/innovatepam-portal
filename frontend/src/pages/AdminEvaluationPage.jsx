@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getIdeaRequest } from '../api/ideaApi';
+import { getIdeaRequest, moveToNextStageRequest } from '../api/ideaApi';
 import { evaluateIdeaRequest } from '../api/evaluationApi';
-import { validateEvaluation, EVAL_STATUSES, STATUS_LABELS, STATUS_COLORS } from '../utils/evaluationValidation';
+import {
+  validateEvaluation,
+  EVAL_STATUSES,
+  STATUS_LABELS,
+  STATUS_COLORS,
+  REVIEW_STAGES,
+  STAGE_LABELS,
+  STAGE_COLORS,
+  getNextStage,
+} from '../utils/evaluationValidation';
 
 export default function AdminEvaluationPage() {
   const { ideaId } = useParams();
@@ -19,6 +28,8 @@ export default function AdminEvaluationPage() {
   const [status, setStatus] = useState('');
   const [feedback, setFeedback] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [stageComment, setStageComment] = useState('');
+  const [movingStage, setMovingStage] = useState(false);
 
   // Fetch idea details
   useEffect(() => {
@@ -84,6 +95,32 @@ export default function AdminEvaluationPage() {
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleMoveToNextStage = async () => {
+    try {
+      setMovingStage(true);
+      setError(null);
+
+      await moveToNextStageRequest(ideaId, stageComment.trim());
+
+      // Refresh idea to show updated stage
+      const updated = await getIdeaRequest(ideaId);
+      setIdea(updated);
+      setStageComment('');
+    } catch (err) {
+      if (err.response?.status === 403) {
+        setError('You do not have permission to move ideas through stages.');
+      } else if (err.response?.status === 404) {
+        setError('Idea not found.');
+      } else if (err.response?.status === 400) {
+        setError(err.response?.data?.message || 'Cannot move to next stage.');
+      } else {
+        setError(err.response?.data?.message || 'Failed to move to next stage.');
+      }
+    } finally {
+      setMovingStage(false);
     }
   };
 
@@ -202,14 +239,76 @@ export default function AdminEvaluationPage() {
         <div className="lg:col-span-1">
           <form
             onSubmit={handleSubmit}
-            className="sticky top-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="sticky top-4 space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
           >
-            <h3 className="mb-4 text-base font-semibold text-slate-900">Evaluation</h3>
+            <h3 className="text-base font-semibold text-slate-900">Evaluation</h3>
+
+            {/* Review Stage Section */}
+            {!idea.currentReviewStage ? (
+              <div>
+                <h4 className="mb-2 text-sm font-medium text-slate-700">Review Stages</h4>
+                <p className="mb-3 text-sm text-slate-600">Move this idea through the review stages:</p>
+                <button
+                  type="button"
+                  onClick={handleMoveToNextStage}
+                  disabled={movingStage}
+                  className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {movingStage ? 'Moving...' : `Start Review (${STAGE_LABELS[REVIEW_STAGES[0]]})`}
+                </button>
+              </div>
+            ) : idea.currentReviewStage === REVIEW_STAGES[REVIEW_STAGES.length - 1] ? (
+              <div>
+                <div className="rounded-lg bg-slate-50 px-4 py-3">
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-600 mb-2">Current Stage</p>
+                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${STAGE_COLORS[idea.currentReviewStage]}`}>
+                    {STAGE_LABELS[idea.currentReviewStage]}
+                  </span>
+                  <p className="mt-2 text-xs text-slate-600">At final stage - use Status dropdown to accept/reject</p>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-3 rounded-lg bg-slate-50 px-4 py-3">
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-600 mb-2">Current Stage</p>
+                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${STAGE_COLORS[idea.currentReviewStage]}`}>
+                    {STAGE_LABELS[idea.currentReviewStage]}
+                  </span>
+                </div>
+
+                <div className="mb-3">
+                  <label htmlFor="stageComment" className="mb-1 block text-sm font-medium text-slate-700">
+                    Stage Comment (Optional)
+                  </label>
+                  <textarea
+                    id="stageComment"
+                    value={stageComment}
+                    onChange={(e) => setStageComment(e.target.value)}
+                    placeholder="Add a comment for this stage..."
+                    rows="3"
+                    maxLength="500"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  />
+                  <p className="mt-1 text-right text-xs text-slate-400">{stageComment.length}/500</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleMoveToNextStage}
+                  disabled={movingStage}
+                  className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {movingStage ? 'Moving...' : `Move to ${STAGE_LABELS[getNextStage(idea.currentReviewStage)]}`}
+                </button>
+              </div>
+            )}
+
+            <div className="border-t border-slate-200 pt-4" />
 
             {/* Status Dropdown */}
-            <div className="mb-4">
+            <div>
               <label htmlFor="status" className="mb-1 block text-sm font-medium text-slate-700">
-                Status <span className="text-rose-500">*</span>
+                Final Status <span className="text-rose-500">*</span>
               </label>
               <select
                 id="status"
@@ -235,7 +334,7 @@ export default function AdminEvaluationPage() {
             </div>
 
             {/* Feedback Textarea */}
-            <div className="mb-5">
+            <div>
               <label htmlFor="feedback" className="mb-1 block text-sm font-medium text-slate-700">
                 Feedback
               </label>
@@ -270,7 +369,7 @@ export default function AdminEvaluationPage() {
             <button
               type="button"
               onClick={() => navigate('/admin/dashboard')}
-              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
