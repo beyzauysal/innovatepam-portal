@@ -104,12 +104,16 @@ const evaluateIdea = asyncHandler(async (req, res) => {
 
   const doc = idea.toObject();
 
+  // Blind review: hide creator info for admin/jury during review stages
+  const isBlindReview = Boolean(doc.currentReviewStage) && doc.status === 'under review';
+  const creatorField = isBlindReview ? 'Anonymous Submitter' : doc.creatorNameSnapshot;
+
   res.status(200).json({
     id: doc._id,
     title: doc.title,
     category: doc.category,
     status: doc.status,
-    creator: doc.creatorNameSnapshot,
+    creator: creatorField,
     createdAt: doc.createdAt,
     description: doc.description,
     attachment: doc.attachment
@@ -129,6 +133,7 @@ const evaluateIdea = asyncHandler(async (req, res) => {
     maxPossibleScore: doc.maxPossibleScore,
     percentageScore: doc.percentageScore,
     scoreDistribution: doc.scoreDistribution || [],
+    isBlindReview,
   });
 });
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { getIdeaRequest } from '../api/ideaApi';
+import { useAuth } from '../context/AuthContext';
 import {
   STATUS_LABELS,
   STATUS_COLORS,
@@ -17,6 +18,7 @@ const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 function IdeaDetailPage() {
   const { ideaId } = useParams();
   const navigate = useNavigate();
+  const { role } = useAuth();
 
   const [idea, setIdea] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -118,25 +120,24 @@ function IdeaDetailPage() {
       : [];
 
   // Handle both Phase 2 (single attachment) and Phase 3 (multiple attachments)
+  // Prioritize multiple attachments (Phase 3) to avoid duplication; fall back to single
   const renderAttachments = () => {
-    const allAttachments = [];
+    let allAttachments = [];
 
-    // Phase 2: single attachment
-    if (idea.attachment) {
-      allAttachments.push({
-        ...idea.attachment,
-        phase: 'single',
-      });
-    }
-
-    // Phase 3: multiple attachments
+    // Phase 3: multiple attachments (preferred - use exclusively if available)
     if (idea.attachments && idea.attachments.length > 0) {
-      allAttachments.push(
-        ...idea.attachments.map((att) => ({
-          ...att,
-          phase: 'multiple',
-        }))
-      );
+      allAttachments = idea.attachments.map((att) => ({
+        ...att,
+        phase: 'multiple',
+      }));
+    } else if (idea.attachment) {
+      // Phase 2: single attachment (fallback for backward compatibility)
+      allAttachments = [
+        {
+          ...idea.attachment,
+          phase: 'single',
+        },
+      ];
     }
 
     if (allAttachments.length === 0) return null;
@@ -206,7 +207,7 @@ function IdeaDetailPage() {
         </span>
       </div>
       <p className="text-sm text-slate-500">
-        {idea.isBlindReview
+        {role === 'admin' || idea.isBlindReview
           ? <span className="font-semibold text-slate-700">Anonymous Submitter</span>
           : <>By {idea.creator}</>
         }

@@ -258,9 +258,7 @@ export default function AdminEvaluationPage() {
               </span>
             </div>
             <p className="mb-4 text-sm text-slate-500">
-              {idea.isBlindReview ? (
-                <span className="font-semibold text-slate-700">Anonymous Submitter</span>
-              ) : null}
+              <span className="font-semibold text-slate-700">Anonymous Submitter</span>
               {idea.category && (
                 <>
                   {' '} &middot; {idea.category}

@@ -253,11 +253,7 @@ export default function DashboardPage() {
                   <tr key={idea.id}>
                     <td className="px-4 py-3 text-slate-900">{idea.title}</td>
                     <td className="px-4 py-3 text-slate-600">
-                      {idea.isBlindReview ? (
-                        <span className="font-semibold text-slate-700">Anonymous Submitter</span>
-                      ) : (
-                        <span>{idea.creator}</span>
-                      )}
+                      <span className="font-semibold text-slate-700">Anonymous Submitter</span>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{idea.category}</td>
                     <td className="px-4 py-3 text-slate-600">

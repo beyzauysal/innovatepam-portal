@@ -158,6 +158,10 @@ function CreateIdeaPage() {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const handleChooseFiles = () => {
+    fileInputRef.current?.click();
+  };
+
   const handleSubmit = async (event, mode = 'submit') => {
     event.preventDefault();
     setError('');
@@ -364,7 +368,21 @@ function CreateIdeaPage() {
             <label htmlFor="attachments" className="mb-1 block text-sm font-medium text-slate-700">
               Attachments <span className="text-slate-400 font-normal">(1-3 files, max 5 MB each)</span>
             </label>
-            <div className="relative">
+            <div className="relative rounded-lg border border-slate-300 bg-white px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleChooseFiles}
+                  className="rounded-md border border-slate-300 bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                >
+                  Choose Files
+                </button>
+                <span className="flex-1 truncate text-sm text-slate-600">
+                  {files.length === 0
+                    ? 'No files selected'
+                    : `${files.length} file${files.length > 1 ? 's' : ''} selected`}
+                </span>
+              </div>
               <input
                 ref={fileInputRef}
                 id="attachments"
@@ -372,7 +390,7 @@ function CreateIdeaPage() {
                 type="file"
                 onChange={handleFileChange}
                 multiple
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+                className="sr-only"
               />
             </div>
             
@@ -381,7 +399,7 @@ function CreateIdeaPage() {
               <div className="mt-3 space-y-2">
                 <p className="text-xs font-medium text-slate-600">Selected Files ({files.length}/{MAX_FILES}):</p>
                 {files.map((f, idx) => (
-                  <div key={idx} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 border border-slate-200">
+                  <div key={getFileKey(f)} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 border border-slate-200">
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-slate-700 truncate">{f.name}</p>
                       <p className="text-xs text-slate-500">{(f.size / 1024).toFixed(1)} KB</p>
