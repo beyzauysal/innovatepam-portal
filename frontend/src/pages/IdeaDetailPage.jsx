@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { getIdeaRequest } from '../api/ideaApi';
+import { useAuth } from '../context/AuthContext';
 import {
   STATUS_LABELS,
   STATUS_COLORS,
@@ -17,6 +18,7 @@ const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 function IdeaDetailPage() {
   const { ideaId } = useParams();
   const navigate = useNavigate();
+  const { role } = useAuth();
 
   const [idea, setIdea] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -205,7 +207,7 @@ function IdeaDetailPage() {
         </span>
       </div>
       <p className="text-sm text-slate-500">
-        {idea.isBlindReview
+        {role === 'admin' || idea.isBlindReview
           ? <span className="font-semibold text-slate-700">Anonymous Submitter</span>
           : <>By {idea.creator}</>
         }
