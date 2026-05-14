@@ -118,25 +118,24 @@ function IdeaDetailPage() {
       : [];
 
   // Handle both Phase 2 (single attachment) and Phase 3 (multiple attachments)
+  // Prioritize multiple attachments (Phase 3) to avoid duplication; fall back to single
   const renderAttachments = () => {
-    const allAttachments = [];
+    let allAttachments = [];
 
-    // Phase 2: single attachment
-    if (idea.attachment) {
-      allAttachments.push({
-        ...idea.attachment,
-        phase: 'single',
-      });
-    }
-
-    // Phase 3: multiple attachments
+    // Phase 3: multiple attachments (preferred - use exclusively if available)
     if (idea.attachments && idea.attachments.length > 0) {
-      allAttachments.push(
-        ...idea.attachments.map((att) => ({
-          ...att,
-          phase: 'multiple',
-        }))
-      );
+      allAttachments = idea.attachments.map((att) => ({
+        ...att,
+        phase: 'multiple',
+      }));
+    } else if (idea.attachment) {
+      // Phase 2: single attachment (fallback for backward compatibility)
+      allAttachments = [
+        {
+          ...idea.attachment,
+          phase: 'single',
+        },
+      ];
     }
 
     if (allAttachments.length === 0) return null;
