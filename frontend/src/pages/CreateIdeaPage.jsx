@@ -158,6 +158,10 @@ function CreateIdeaPage() {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const removeExistingAttachment = (relativePath) => {
+    setExistingAttachments((prev) => prev.filter((att) => att.relativePath !== relativePath));
+  };
+
   const handleChooseFiles = () => {
     fileInputRef.current?.click();
   };
@@ -204,6 +208,7 @@ function CreateIdeaPage() {
         description: form.description.trim(),
         category: form.category,
         attachments: files,
+        keepExistingAttachmentPaths: existingAttachments.map((att) => att.relativePath),
       };
 
       if (isEditDraftMode) {
@@ -416,10 +421,31 @@ function CreateIdeaPage() {
               </div>
             )}
 
-            {isEditDraftMode && existingAttachments.length > 0 && files.length === 0 && (
-              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                <p className="text-xs font-medium text-slate-700">
-                  Existing attachments ({existingAttachments.length}) will be kept unless you upload new files.
+            {isEditDraftMode && existingAttachments.length > 0 && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs font-medium text-slate-600">
+                  Existing Attachments ({existingAttachments.length}):
+                </p>
+                {existingAttachments.map((att) => (
+                  <div
+                    key={att.relativePath}
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-slate-700">{att.originalName}</p>
+                      <p className="text-xs text-slate-500">Already uploaded</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeExistingAttachment(att.relativePath)}
+                      className="ml-2 text-xs font-medium text-rose-600 hover:text-rose-700"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <p className="text-xs text-slate-500">
+                  New files will be added to the remaining attachments.
                 </p>
               </div>
             )}

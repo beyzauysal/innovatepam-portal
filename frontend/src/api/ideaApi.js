@@ -10,14 +10,25 @@ export const createIdeaRequest = async (payload) => {
   }
 
   // Support both Phase 2 (single attachment) and Phase 3 (multiple attachments)
-  if (payload.attachment) {
-    // Phase 2: backward compatibility with single file
-    formData.append('attachment', payload.attachment);
-  } else if (payload.attachments && payload.attachments.length > 0) {
-    // Phase 3: multiple files
+  // Always prioritize Phase 3 when attachments[] is provided.
+  if (payload.attachments && payload.attachments.length > 0) {
+    const uniqueFiles = [];
+    const seen = new Set();
+
     payload.attachments.forEach((file) => {
-      formData.append('attachments', file);
+      const key = `${file.name}:${file.size}:${file.lastModified}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueFiles.push(file);
+      }
     });
+
+    uniqueFiles.forEach((file) => {
+      formData.append('attachments', file, file.name);
+    });
+  } else if (payload.attachment) {
+    // Phase 2: backward compatibility with single file
+    formData.append('attachment', payload.attachment, payload.attachment.name);
   }
 
   const { data } = await client.post('/ideas', formData, {
@@ -33,13 +44,27 @@ export const updateDraftIdeaRequest = async (ideaId, payload) => {
   if (payload.description !== undefined) formData.append('description', payload.description);
   if (payload.category !== undefined) formData.append('category', payload.category);
   if (payload.submitDraft) formData.append('submitDraft', 'true');
+  if (payload.keepExistingAttachmentPaths !== undefined) {
+    formData.append('keepExistingAttachmentPaths', JSON.stringify(payload.keepExistingAttachmentPaths));
+  }
 
-  if (payload.attachment) {
-    formData.append('attachment', payload.attachment);
-  } else if (payload.attachments && payload.attachments.length > 0) {
+  if (payload.attachments && payload.attachments.length > 0) {
+    const uniqueFiles = [];
+    const seen = new Set();
+
     payload.attachments.forEach((file) => {
-      formData.append('attachments', file);
+      const key = `${file.name}:${file.size}:${file.lastModified}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueFiles.push(file);
+      }
     });
+
+    uniqueFiles.forEach((file) => {
+      formData.append('attachments', file, file.name);
+    });
+  } else if (payload.attachment) {
+    formData.append('attachment', payload.attachment, payload.attachment.name);
   }
 
   const { data } = await client.patch(`/ideas/${ideaId}/draft`, formData, {

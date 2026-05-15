@@ -18,6 +18,9 @@ import {
   getScoreBand,
 } from '../utils/evaluationValidation';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
+
 export default function AdminEvaluationPage() {
   const { ideaId } = useParams();
   const navigate = useNavigate();
@@ -227,6 +230,26 @@ export default function AdminEvaluationPage() {
   const hasStoredScore = idea.averageScore !== null && idea.averageScore !== undefined;
   const scoreSummary = calculateScoreSummary(scoreValues);
   const scoreBand = getScoreBand(scoreSummary.percentageScore);
+  const mergedAttachments = (() => {
+    const fromArray = Array.isArray(idea.attachments) ? idea.attachments : [];
+    const fromSingle = idea.attachment ? [idea.attachment] : [];
+    const map = new Map();
+
+    [...fromArray, ...fromSingle].forEach((att) => {
+      if (!att) return;
+      const relativePath = String(att.relativePath || '').replace(/\\/g, '/');
+      const key = `${att.originalName || ''}:${att.size || 0}:${relativePath}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          ...att,
+          relativePath,
+          url: att.url || (relativePath ? `${BACKEND_ORIGIN}/uploads/${encodeURIComponent(relativePath)}` : null),
+        });
+      }
+    });
+
+    return Array.from(map.values());
+  })();
 
   return (
     <section>
@@ -272,17 +295,30 @@ export default function AdminEvaluationPage() {
               <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{idea.description}</p>
             </div>
 
-            {idea.attachment && (
+            {mergedAttachments.length > 0 && (
               <div className="mb-4">
-                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Attachment</h3>
-                <a
-                  href={`http://localhost:5000${idea.attachment.relativePath}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
-                >
-                  📎 {idea.attachment.originalName}
-                </a>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  {mergedAttachments.length === 1 ? 'Attachment' : 'Attachments'}
+                </h3>
+                <div className="space-y-2">
+                  {mergedAttachments.map((att) => (
+                    <a
+                      key={`${att.originalName}-${att.relativePath}`}
+                      href={att.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                    >
+                      <span>📎</span>
+                      <span className="truncate flex-1">{att.originalName}</span>
+                      {att.size ? (
+                        <span className="text-xs text-slate-500 shrink-0">
+                          {(att.size / 1024).toFixed(1)} KB
+                        </span>
+                      ) : null}
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
 
